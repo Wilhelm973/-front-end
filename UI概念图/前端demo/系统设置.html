@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统设置 - 生态决策系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .bg-sidebar { background-color: #0c2b22; } /* 调整为更偏绿的深色，符合当前页面的侧边栏基调 */
+        .text-active { color: #10b981; }
+        .bg-active { background-color: #10b981; }
+        
+        /* 自定义 Checkbox 样式 */
+        .custom-checkbox {
+            accent-color: #10b981;
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+        
+        /* 自定义 Select 样式，隐藏默认箭头并保持简洁 */
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="gray" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
+            background-repeat: no-repeat;
+            background-position-x: 98%;
+            background-position-y: 50%;
+        }
+    </style>
+</head>
+<body class="flex h-screen bg-gray-50 overflow-hidden font-sans text-sm text-gray-700">
+
+    <!-- 侧边栏 (Sidebar) -->
+    <aside class="w-56 bg-sidebar text-gray-300 flex flex-col justify-between shrink-0">
+        <div class="overflow-y-auto">
+            <!-- Logo区域 -->
+            <div class="h-16 flex items-center px-4 font-bold text-lg text-white space-x-2">
+                <i class="fa-solid fa-leaf text-green-500 text-xl"></i>
+                <div class="flex flex-col">
+                    <span>生态决策系统</span>
+                    <span class="text-[10px] text-gray-400 font-normal">生境评估与智能辅助决策</span>
+                </div>
+            </div>
+            
+            <!-- 导航菜单 -->
+            <nav class="mt-4 px-2 space-y-1">
+                <a href="#" class="flex items-center justify-between px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <div class="flex items-center"><i class="fa-solid fa-house w-6 text-center"></i> 首页总览</div>
+                </a>
+                <a href="#" class="flex items-center justify-between px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <div class="flex items-center"><i class="fa-solid fa-cubes w-6 text-center"></i> 生态资产</div>
+                    <i class="fa-solid fa-angle-down text-xs"></i>
+                </a>
+                <a href="#" class="flex items-center justify-between px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <div class="flex items-center"><i class="fa-solid fa-chart-pie w-6 text-center"></i> 模型分析</div>
+                    <i class="fa-solid fa-angle-down text-xs"></i>
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-chess-board w-6 text-center"></i> 决策沙盘
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-calendar-check w-6 text-center"></i> 任务编排
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-video w-6 text-center"></i> 设备管理
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-route w-6 text-center"></i> 巡护管理
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-file-lines w-6 text-center"></i> 报告中心
+                </a>
+                <!-- 激活状态的菜单 -->
+                <a href="#" class="flex items-center justify-between px-3 py-2.5 bg-active text-white rounded-md mt-2 shadow-lg shadow-green-900/50">
+                    <div class="flex items-center"><i class="fa-solid fa-gear w-6 text-center"></i> 系统设置</div>
+                    <i class="fa-solid fa-angle-up text-xs"></i>
+                </a>
+            </nav>
+        </div>
+
+        <!-- 底部用户信息 -->
+        <div class="p-4 m-2 bg-gray-800/40 rounded-lg flex items-center justify-between cursor-pointer hover:bg-gray-700/50 border border-gray-700/50">
+            <div class="flex items-center space-x-3">
+                <img src="https://i.pravatar.cc/150?img=11" alt="avatar" class="w-8 h-8 rounded-full border border-gray-500">
+                <div class="flex flex-col">
+                    <span class="text-white font-medium text-xs">管理员</span>
+                    <span class="text-[10px] text-gray-400">超级管理员</span>
+                    <span class="text-[10px] text-green-400 flex items-center mt-0.5">
+                        <span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></span> 在线
+                    </span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 主体内容 (Main Content) -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <!-- 顶部 Header -->
+        <header class="h-16 bg-white flex items-center justify-between px-6 shrink-0 shadow-sm z-10">
+            <div class="flex items-center space-x-3 text-gray-600">
+                <i class="fa-solid fa-house text-gray-400 text-sm"></i>
+                <span class="text-sm font-medium">系统设置 / 平台配置与权限安全</span>
+            </div>
+            <div class="flex items-center space-x-6 text-sm">
+                <div class="flex items-center space-x-1 text-gray-500">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span>2025-05-22 10:30:45</span>
+                </div>
+                <div class="flex items-center space-x-1 text-gray-500">
+                    <i class="fa-solid fa-cloud text-gray-400"></i>
+                    <span>多云 18~26°C</span>
+                </div>
+                <div class="relative cursor-pointer">
+                    <i class="fa-regular fa-bell text-gray-500 text-lg"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] px-1.5 rounded-full border-2 border-white">12</span>
+                </div>
+                <div class="cursor-pointer">
+                    <img src="https://i.pravatar.cc/150?img=11" class="w-7 h-7 rounded-full border shadow-sm">
+                </div>
+            </div>
+        </header>
+
+        <!-- 可滚动的内容区域 -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+            
+            <!-- 1. 顶部状态数据卡片 (KPIs) -->
+            <div class="grid grid-cols-5 gap-4">
+                <!-- Card 1 -->
+                <div class="bg-white p-4 rounded-lg border flex flex-col justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-green-100 text-green-500 flex items-center justify-center text-lg"><i class="fa-solid fa-user-shield"></i></div>
+                        <div>
+                            <div class="text-xs text-gray-500">用户角色数</div>
+                            <div class="text-xl font-bold text-gray-800 mt-0.5">5 <span class="text-xs font-normal text-gray-400">个</span></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-end mt-2">
+                        <div class="text-[10px] text-gray-400">较昨日 <span class="text-green-500"><i class="fa-solid fa-arrow-up"></i> 0 (0%)</span></div>
+                        <div class="w-16 h-6 opacity-60 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMzAiPjxwYXRoIGQ9Ik0wLDMwIEwxMCwyNSBMMjAsMjggLTMwLDE1IEw0MCwyMCBMNTAsNSBMNjAsMTAgTDcwLDIgTDgwLDggTDkwLDAgTDEwMCwxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTBiOTgxIiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4=')] bg-no-repeat bg-bottom"></div>
+                    </div>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white p-4 rounded-lg border flex flex-col justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center text-lg"><i class="fa-solid fa-database"></i></div>
+                        <div>
+                            <div class="text-xs text-gray-500">已接入数据源</div>
+                            <div class="text-xl font-bold text-gray-800 mt-0.5">6 <span class="text-xs font-normal text-gray-400">个</span></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-end mt-2">
+                        <div class="text-[10px] text-gray-400">较昨日 <span class="text-green-500"><i class="fa-solid fa-arrow-up"></i> 1 (+20%)</span></div>
+                         <div class="w-16 h-6 opacity-60 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMzAiPjxwYXRoIGQ9Ik0wLDI1IEwxMCwyMCBMMjAsMTUgTDMwLDIwIEw0MCwxMCBMNTAsNSBMNjAsMTUgTDcwLDIwIEw4MCw1IEw5MCwxMCBMMTAwLDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiODJmNiIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+')] bg-no-repeat bg-bottom"></div>
+                    </div>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-white p-4 rounded-lg border flex flex-col justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-orange-100 text-orange-500 flex items-center justify-center text-lg"><i class="fa-solid fa-cube"></i></div>
+                        <div>
+                            <div class="text-xs text-gray-500">模型预设方案</div>
+                            <div class="text-xl font-bold text-gray-800 mt-0.5">12 <span class="text-xs font-normal text-gray-400">套</span></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-end mt-2">
+                        <div class="text-[10px] text-gray-400">较昨日 <span class="text-green-500"><i class="fa-solid fa-arrow-up"></i> 1 (+9.1%)</span></div>
+                         <div class="w-16 h-6 opacity-60 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMzAiPjxwYXRoIGQ9Ik0wLDMwIEwyMCwyNSBMNDAsMjggTDYwLDE1IEw4MCw1IEwxMDAsMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjk3MzE2IiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4=')] bg-no-repeat bg-bottom"></div>
+                    </div>
+                </div>
+                <!-- Card 4 -->
+                <div class="bg-white p-4 rounded-lg border flex flex-col justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-500 flex items-center justify-center text-lg"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div>
+                            <div class="text-xs text-gray-500">安全策略启用率</div>
+                            <div class="text-xl font-bold text-gray-800 mt-0.5">92.6 <span class="text-xs font-normal text-gray-400">%</span></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-end mt-2">
+                        <div class="text-[10px] text-gray-400">较昨日 <span class="text-green-500"><i class="fa-solid fa-arrow-up"></i> 2.4 (+2.7%)</span></div>
+                        <div class="w-16 h-6 opacity-60 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMzAiPjxwYXRoIGQ9Ik0wLDE1IEwyMCwxMCBMNDAsMjAgTDYwLDggTDgwLDEyIEwxMDAsMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYThhNTY3IiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4=')] bg-no-repeat bg-bottom"></div>
+                    </div>
+                </div>
+                <!-- Card 5 -->
+                <div class="bg-white p-4 rounded-lg border flex flex-col justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-red-100 text-red-500 flex items-center justify-center text-lg"><i class="fa-solid fa-bell"></i></div>
+                        <div>
+                            <div class="text-xs text-gray-500">近7天系统告警</div>
+                            <div class="text-xl font-bold text-gray-800 mt-0.5">27 <span class="text-xs font-normal text-gray-400">条</span></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-end mt-2">
+                        <div class="text-[10px] text-gray-400">较昨日 <span class="text-green-500"><i class="fa-solid fa-arrow-down"></i> 5 (-15.6%)</span></div>
+                        <div class="w-16 h-6 opacity-60 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMzAiPjxwYXRoIGQ9Ik0wLDEwIEwyMCwyMCBMNDAsMTUgTDYwLDI1IEw4MCwyMCBMMTAwLDMwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlZjQ0NDQiIHN0cm9rZS13aWR0aD0iMiIvPjwvc3ZnPg==')] bg-no-repeat bg-bottom"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. 中间配置区域 (网格布局) -->
+            <div class="grid grid-cols-12 gap-4">
+                
+                <!-- 基础配置 (占3列) -->
+                <div class="col-span-3 bg-white border rounded-lg p-5 flex flex-col">
+                    <h3 class="font-bold text-gray-800 mb-4">基础配置</h3>
+                    <form class="space-y-4 flex-1 text-xs">
+                        <div class="flex items-center">
+                            <label class="w-24 text-gray-500"><span class="text-red-500 mr-1">*</span>系统名称</label>
+                            <input type="text" value="生态决策支持平台" class="flex-1 border border-gray-200 rounded px-2.5 py-1.5 outline-none focus:border-green-500">
+                        </div>
+                        <div class="flex items-center">
+                            <label class="w-24 text-gray-500"><span class="text-red-500 mr-1">*</span>组织名称</label>
+                            <select class="flex-1 border border-gray-200 rounded px-2.5 py-1.5 outline-none focus:border-green-500">
+                                <option>神农架国家公园管理局</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center">
+                            <label class="w-24 text-gray-500"><span class="text-red-500 mr-1">*</span>默认保护地</label>
+                            <select class="flex-1 border border-gray-200 rounded px-2.5 py-1.5 outline-none focus:border-green-500">
+                                <option>神农架国家公园</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center">
+                            <label class="w-24 text-gray-500"><span class="text-red-500 mr-1">*</span>系统语言</label>
+                            <select class="flex-1 border border-gray-200 rounded px-2.5 py-1.5 outline-none focus:border-green-500">
+                                <option>简体中文</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center">
+                            <label class="w-24 text-gray-500"><span class="text-red-500 mr-1">*</span>时区设置</label>
+                            <select class="flex-1 border border-gray-200 rounded px-2.5 py-1.5 outline-none focus:border-green-500 text-gray-600 truncate">
+                                <option>(UTC+08:00) 北京，重庆，香港特别行政区，乌鲁木齐</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center">
+                            <label class="w-24 text-gray-500"><span class="text-red-500 mr-1">*</span>地图默认中心</label>
+                            <div class="flex-1 flex space-x-2">
+                                <div class="flex flex-1 items-center border border-gray-200 rounded px-2 overflow-hidden bg-white">
+                                    <span class="text-gray-400 mr-1 shrink-0">经度</span>
+                                    <input type="text" value="110.4781" class="w-full py-1.5 outline-none bg-transparent">
+                                </div>
+                                <div class="flex flex-1 items-center border border-gray-200 rounded px-2 overflow-hidden bg-white">
+                                    <span class="text-gray-400 mr-1 shrink-0">纬度</span>
+                                    <input type="text" value="31.7444" class="w-full py-1.5 outline-none bg-transparent">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <label class="w-24 text-gray-500"><span class="text-red-500 mr-1">*</span>地图底图样式</label>
+                            <select class="flex-1 border border-gray-200 rounded px-2.5 py-1.5 outline-none focus:border-green-500">
+                                <option>卫星影像 (含地形)</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center">
+                            <label class="w-24 text-gray-500"><span class="text-red-500 mr-1">*</span>数据更新周期</label>
+                            <div class="flex-1 flex space-x-2">
+                                <select class="flex-1 border border-gray-200 rounded px-2 py-1.5 outline-none">
+                                    <option>每日</option>
+                                </select>
+                                <select class="flex-1 border border-gray-200 rounded px-2 py-1.5 outline-none">
+                                    <option>02:00</option>
+                                </select>
+                                <span class="text-gray-400 py-1.5">自动更新 <i class="fa-solid fa-angle-down ml-1"></i></span>
+                            </div>
+                        </div>
+                        <div class="flex items-center pt-2">
+                            <label class="w-24 text-gray-500"><span class="text-red-500 mr-1">*</span>启用维护模式</label>
+                            <div class="flex-1 flex items-center">
+                                <!-- 切换开关 -->
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                  <input type="checkbox" class="sr-only peer">
+                                  <div class="w-8 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-green-500"></div>
+                                </label>
+                                <span class="ml-2 text-[10px] text-gray-400">开启后仅管理员可访问</span>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="mt-4 flex justify-end">
+                        <button class="bg-green-600 hover:bg-green-700 text-white text-xs px-4 py-1.5 rounded transition">保存配置</button>
+                    </div>
+                </div>
+
+                <!-- 权限与角色管理 (占5列) -->
+                <div class="col-span-5 bg-white border rounded-lg p-5 flex flex-col">
+                    <h3 class="font-bold text-gray-800 mb-4">权限与角色管理</h3>
+                    <div class="flex-1 overflow-x-auto">
+                        <table class="w-full text-left text-xs text-gray-600 whitespace-nowrap">
+                            <thead class="text-gray-500 border-b border-gray-100 bg-gray-50/50">
+                                <tr>
+                                    <th class="py-2.5 px-2 font-normal">角色名称</th>
+                                    <th class="py-2.5 px-2 font-normal text-center">查看地图</th>
+                                    <th class="py-2.5 px-2 font-normal text-center">模型运行</th>
+                                    <th class="py-2.5 px-2 font-normal text-center">任务派发</th>
+                                    <th class="py-2.5 px-2 font-normal text-center">报告导出</th>
+                                    <th class="py-2.5 px-2 font-normal text-center">设备维护</th>
+                                    <th class="py-2.5 px-2 font-normal text-center">系统配置</th>
+                                    <th class="py-2.5 px-2 font-normal text-center">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="py-3 px-2 text-gray-800">超级管理员</td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked disabled></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked disabled></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked disabled></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked disabled></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked disabled></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked disabled></td>
+                                    <td class="text-center"><a href="#" class="text-blue-500 hover:text-blue-700">编辑</a></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="py-3 px-2 text-gray-800">管理员</td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox"></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox"></td>
+                                    <td class="text-center"><a href="#" class="text-blue-500 hover:text-blue-700">编辑</a></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="py-3 px-2 text-gray-800">分析员</td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox"></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox"></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox"></td>
+                                    <td class="text-center"><a href="#" class="text-blue-500 hover:text-blue-700">编辑</a></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="py-3 px-2 text-gray-800">巡护主管</td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox"></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" checked></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox"></td>
+                                    <td class="text-center"><a href="#" class="text-blue-500 hover:text-blue-700">编辑</a></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="py-3 px-2 text-gray-800">巡护员</td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" disabled></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" disabled></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" disabled></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" disabled></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" disabled></td>
+                                    <td class="text-center"><input type="checkbox" class="custom-checkbox" disabled></td>
+                                    <td class="text-center"><a href="#" class="text-blue-500 hover:text-blue-700">编辑</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-4 flex items-center space-x-4">
+                        <button class="border border-green-500 text-green-600 bg-green-50 hover:bg-green-100 text-xs px-3 py-1.5 rounded transition flex items-center">
+                            <i class="fa-solid fa-plus mr-1"></i> 新增角色
+                        </button>
+                        <span class="text-[10px] text-gray-400">提示：权限变更后需刷新生效</span>
+                    </div>
+                </div>
+
+                <!-- 通知预警与模型预设 (占4列，垂直堆叠) -->
+                <div class="col-span-4 flex flex-col gap-4">
+                    <!-- 通知与预警设置 -->
+                    <div class="bg-white border rounded-lg p-5 flex-1">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-gray-800">通知与预警设置</h3>
+                        </div>
+                        <div class="space-y-5 text-xs">
+                            <div class="flex items-center">
+                                <span class="w-20 text-gray-500">通知方式</span>
+                                <div class="flex space-x-4 flex-1">
+                                    <label class="flex items-center space-x-1 cursor-pointer"><input type="checkbox" class="custom-checkbox" checked> <span>邮件通知</span></label>
+                                    <label class="flex items-center space-x-1 cursor-pointer"><input type="checkbox" class="custom-checkbox" checked> <span>短信通知</span></label>
+                                    <label class="flex items-center space-x-1 cursor-pointer"><input type="checkbox" class="custom-checkbox" checked> <span>站内通知</span></label>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-3 rounded border border-gray-100">
+                                <div class="text-gray-500 mb-3">告警阈值设置</div>
+                                <div class="flex items-center justify-between space-x-2">
+                                    <div class="flex items-center space-x-1">
+                                        <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                                        <span class="text-gray-600">红色告警阈值</span>
+                                        <span class="mx-1">≥</span>
+                                        <input type="text" value="80" class="w-10 border rounded px-1 text-center py-0.5 outline-none">
+                                        <span class="text-gray-400">分</span>
+                                    </div>
+                                    <div class="flex items-center space-x-1">
+                                        <span class="w-2 h-2 rounded-full bg-yellow-500"></span>
+                                        <span class="text-gray-600">黄色告警阈值</span>
+                                        <span class="mx-1">≥</span>
+                                        <input type="text" value="50" class="w-10 border rounded px-1 text-center py-0.5 outline-none">
+                                        <span class="text-gray-400">分</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">每日告警汇总 <span class="text-gray-400">(08:00发送)</span></span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                  <input type="checkbox" class="sr-only peer" checked>
+                                  <div class="w-8 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-green-500"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">异常设备离线告警 <span class="text-gray-400">(10分钟)</span></span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                  <input type="checkbox" class="sr-only peer" checked>
+                                  <div class="w-8 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-green-500"></div>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-right">
+                            <a href="#" class="text-blue-500 text-[10px] flex items-center justify-end"><i class="fa-solid fa-link mr-1"></i> 通知模板管理</a>
+                        </div>
+                    </div>
+
+                    <!-- 模型参数预设 -->
+                    <div class="bg-white border rounded-lg p-4">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="font-bold text-gray-800">模型参数预设</h3>
+                            <a href="#" class="text-blue-500 text-xs">管理预设</a>
+                        </div>
+                        <div class="flex space-x-3 overflow-hidden">
+                            <!-- Card 1 -->
+                            <div class="flex-1 border rounded p-2.5 bg-gray-50/50">
+                                <div class="flex items-center space-x-1.5 mb-2 text-xs font-medium text-green-700">
+                                    <div class="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center"><i class="fa-solid fa-leaf text-[10px]"></i></div>
+                                    <span>SDM 预设</span>
+                                </div>
+                                <div class="text-[10px] space-y-1.5 text-gray-500">
+                                    <div class="flex justify-between"><span>阈值 (阀值)</span><span class="text-gray-800">0.65</span></div>
+                                    <div class="flex justify-between"><span>迭代次数</span><span class="text-gray-800">1000</span></div>
+                                </div>
+                                <div class="mt-2 text-[10px] text-blue-500 cursor-pointer">编辑</div>
+                            </div>
+                            <!-- Card 2 -->
+                            <div class="flex-1 border rounded p-2.5 bg-gray-50/50">
+                                <div class="flex items-center space-x-1.5 mb-2 text-xs font-medium text-blue-700">
+                                    <div class="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center"><i class="fa-solid fa-bolt text-[10px]"></i></div>
+                                    <span>Circuitscape 预设</span>
+                                </div>
+                                <div class="text-[10px] space-y-1.5 text-gray-500">
+                                    <div class="flex justify-between"><span>阻力系数</span><span class="text-gray-800">2.5</span></div>
+                                    <div class="flex justify-between"><span>距离衰减指数</span><span class="text-gray-800">1.3</span></div>
+                                </div>
+                                <div class="mt-2 text-[10px] text-blue-500 cursor-pointer">编辑</div>
+                            </div>
+                            <!-- Card 3 -->
+                            <div class="flex-1 border rounded p-2.5 bg-gray-50/50">
+                                <div class="flex items-center space-x-1.5 mb-2 text-xs font-medium text-orange-700">
+                                    <div class="w-5 h-5 rounded-full bg-orange-100 flex items-center justify-center"><i class="fa-solid fa-route text-[10px]"></i></div>
+                                    <span>巡护推荐预设</span>
+                                </div>
+                                <div class="text-[10px] space-y-1.5 text-gray-500">
+                                    <div class="flex justify-between"><span>最小覆盖阈值</span><span class="text-gray-800">0.7</span></div>
+                                    <div class="flex justify-between"><span>重点权重</span><span class="text-gray-800">0.6</span></div>
+                                </div>
+                                <div class="mt-2 opacity-0 text-[10px]">编辑</div> <!-- 保持高度对齐 -->
+                            </div>
+                        </div>
+                        <div class="flex justify-center mt-2 space-x-1">
+                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+                            <span class="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
+                            <span class="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
+                            <span class="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 3. 底部区域 (网格布局) -->
+            <div class="grid grid-cols-12 gap-4 pb-4">
+                
+                <!-- 数据接入与同步 -->
+                <div class="col-span-4 bg-white border rounded-lg p-5 flex flex-col">
+                    <h3 class="font-bold text-gray-800 mb-4">数据接入与同步</h3>
+                    <table class="w-full text-left text-xs text-gray-600 mb-4">
+                        <thead class="text-gray-400 border-b border-gray-100">
+                            <tr>
+                                <th class="py-2 font-normal">数据源名称</th>
+                                <th class="py-2 font-normal">类型</th>
+                                <th class="py-2 font-normal">连接状态</th>
+                                <th class="py-2 font-normal">最后同步时间</th>
+                                <th class="py-2 font-normal">同步周期</th>
+                                <th class="py-2 font-normal text-right">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50">
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-2.5 flex items-center space-x-1.5"><i class="fa-solid fa-cloud text-blue-500"></i><span class="truncate w-24">DEM (数字高程模型)</span></td>
+                                <td>栅格</td>
+                                <td class="text-green-600"><span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block mr-1"></span>已连接</td>
+                                <td>2025-05-22 02:00</td>
+                                <td>每日</td>
+                                <td class="text-right text-blue-500 cursor-pointer hover:underline">立即同步</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-2.5 flex items-center space-x-1.5"><i class="fa-solid fa-leaf text-green-500"></i><span class="truncate w-24">NDVI (植被指数)</span></td>
+                                <td>栅格</td>
+                                <td class="text-green-600"><span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block mr-1"></span>已连接</td>
+                                <td>2025-05-22 02:05</td>
+                                <td>每日</td>
+                                <td class="text-right text-blue-500 cursor-pointer hover:underline">立即同步</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-2.5 flex items-center space-x-1.5"><i class="fa-solid fa-map text-green-600"></i><span class="truncate w-24">土地利用数据 (2024)</span></td>
+                                <td>矢量</td>
+                                <td class="text-green-600"><span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block mr-1"></span>已连接</td>
+                                <td>2025-05-22 02:10</td>
+                                <td>每日</td>
+                                <td class="text-right text-blue-500 cursor-pointer hover:underline">立即同步</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-2.5 flex items-center space-x-1.5"><i class="fa-solid fa-camera text-red-500"></i><span class="truncate w-24">红外相机监测</span></td>
+                                <td>设备流</td>
+                                <td class="text-green-600"><span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block mr-1"></span>已连接</td>
+                                <td>2025-05-22 09:55</td>
+                                <td>实时</td>
+                                <td class="text-right text-blue-500 cursor-pointer hover:underline">查看数据</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-2.5 flex items-center space-x-1.5"><i class="fa-solid fa-microphone text-purple-500"></i><span class="truncate w-24">声学监测数据</span></td>
+                                <td>设备流</td>
+                                <td class="text-green-600"><span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block mr-1"></span>已连接</td>
+                                <td>2025-05-22 09:50</td>
+                                <td>实时</td>
+                                <td class="text-right text-blue-500 cursor-pointer hover:underline">查看数据</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-2.5 flex items-center space-x-1.5"><i class="fa-solid fa-route text-blue-600"></i><span class="truncate w-24">巡护轨迹数据</span></td>
+                                <td>轨迹</td>
+                                <td class="text-green-600"><span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block mr-1"></span>已连接</td>
+                                <td>2025-05-22 10:15</td>
+                                <td>实时</td>
+                                <td class="text-right text-blue-500 cursor-pointer hover:underline">查看数据</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="mt-auto flex justify-between items-center">
+                        <button class="border border-green-500 text-green-600 hover:bg-green-50 text-xs px-3 py-1.5 rounded transition flex items-center">
+                            <i class="fa-solid fa-plus mr-1"></i> 添加数据源
+                        </button>
+                        <a href="#" class="text-gray-500 text-xs flex items-center hover:text-green-600"><i class="fa-solid fa-gear mr-1"></i> 数据源管理</a>
+                    </div>
+                </div>
+
+                <!-- 安全与备份 -->
+                <div class="col-span-4 bg-white border rounded-lg p-5 flex flex-col">
+                    <h3 class="font-bold text-gray-800 mb-4">安全与备份</h3>
+                    <div class="flex space-x-4 mb-4">
+                        <!-- 部署与访问 -->
+                        <div class="flex-1 space-y-2.5 text-xs text-gray-600">
+                            <div class="text-gray-800 font-medium mb-1">部署与访问</div>
+                            <div class="flex justify-between"><span>部署方式</span><span class="text-gray-800">本地部署</span></div>
+                            <div class="flex justify-between"><span>系统版本</span><span class="text-gray-800">v2.3.1</span></div>
+                            <div class="flex justify-between"><span>运行状态</span><span class="text-green-600 flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1"></span>正常运行</span></div>
+                            <div class="flex justify-between"><span>访问控制</span><span class="text-green-600">已启用</span></div>
+                            <div class="flex justify-between"><span>HTTPS 访问</span><span class="text-green-600">已启用</span></div>
+                        </div>
+                        <!-- 数据库备份计划 -->
+                        <div class="flex-[1.2] space-y-2.5 text-xs text-gray-600 border-l pl-4">
+                            <div class="text-gray-800 font-medium mb-1">数据库备份计划</div>
+                            <div class="flex justify-between"><span>备份频率</span><span class="text-gray-800">每日 01:30</span></div>
+                            <div class="flex justify-between"><span>保留周期</span><span class="text-gray-800">30 天</span></div>
+                            <div class="flex justify-between"><span>最后备份时间</span><span class="text-gray-800 truncate ml-2">2025-05-22 01:30</span></div>
+                            <div class="flex justify-between"><span>最近备份状态</span><span class="text-green-600 flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1"></span>成功</span></div>
+                            <div class="flex justify-between"><span>立即备份</span><span class="text-blue-500 cursor-pointer">立即执行</span></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 备份图表 -->
+                    <div class="mb-4">
+                        <div class="text-xs text-gray-800 font-medium mb-1 flex items-center justify-between">
+                            <span>备份成功率 (近7天)</span>
+                            <span class="text-green-500 text-lg font-bold">100%</span>
+                        </div>
+                        <div id="backup-chart" class="w-full h-16"></div>
+                    </div>
+
+                    <!-- 底部按钮操作 -->
+                    <div class="grid grid-cols-3 gap-2 mt-auto">
+                        <div class="border rounded flex flex-col items-center justify-center p-2 cursor-pointer hover:border-green-500 hover:text-green-600 text-gray-600 transition group">
+                            <i class="fa-regular fa-file-lines text-lg mb-1 text-green-500"></i>
+                            <span class="text-xs font-medium">操作日志导出</span>
+                            <span class="text-[9px] text-gray-400 group-hover:text-green-400">导出系统操作日志</span>
+                            <div class="mt-1 text-[10px] border border-green-200 text-green-600 px-2 py-0.5 rounded">导出</div>
+                        </div>
+                        <div class="border rounded flex flex-col items-center justify-center p-2 cursor-pointer hover:border-blue-500 hover:text-blue-600 text-gray-600 transition group">
+                            <i class="fa-solid fa-shield-halved text-lg mb-1 text-blue-500"></i>
+                            <span class="text-xs font-medium">访问控制策略</span>
+                            <span class="text-[9px] text-gray-400 group-hover:text-blue-400">IP 白名单与访问策略</span>
+                            <div class="mt-1 text-[10px] border border-gray-200 px-2 py-0.5 rounded">管理</div>
+                        </div>
+                        <div class="border rounded flex flex-col items-center justify-center p-2 cursor-pointer hover:border-purple-500 hover:text-purple-600 text-gray-600 transition group">
+                            <i class="fa-solid fa-key text-lg mb-1 text-purple-500"></i>
+                            <span class="text-xs font-medium">API Key 管理</span>
+                            <span class="text-[9px] text-gray-400 group-hover:text-purple-400">管理系统 API Key</span>
+                            <div class="mt-1 text-[10px] border border-gray-200 px-2 py-0.5 rounded">管理</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 最近操作日志 -->
+                <div class="col-span-4 bg-white border rounded-lg p-5 flex flex-col">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-gray-800">最近操作日志</h3>
+                        <a href="#" class="text-blue-500 text-xs hover:underline">查看全部</a>
+                    </div>
+                    <table class="w-full text-left text-xs text-gray-600 mb-4 flex-1">
+                        <thead class="text-gray-400 border-b border-gray-100">
+                            <tr>
+                                <th class="py-2 font-normal">操作内容</th>
+                                <th class="py-2 font-normal">操作者</th>
+                                <th class="py-2 font-normal">操作时间</th>
+                                <th class="py-2 font-normal text-right">结果</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50">
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-2 truncate max-w-[120px]" title="修改角色权限 (分析员)">修改角色权限 (分析员)</td>
+                                <td>管理员</td>
+                                <td class="text-gray-500">2025-05-22 10:25:12</td>
+                                <td class="text-right text-green-500">成功</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-2 truncate max-w-[120px]" title="更新告警阈值 (红色=80)">更新告警阈值 (红色=80)</td>
+                                <td>管理员</td>
+                                <td class="text-gray-500">2025-05-22 10:20:33</td>
+                                <td class="text-right text-green-500">成功</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-2 truncate max-w-[120px]" title="执行数据库备份">执行数据库备份</td>
+                                <td>系统</td>
+                                <td class="text-gray-500">2025-05-22 01:30:05</td>
+                                <td class="text-right text-green-500">成功</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-2 truncate max-w-[120px]" title="启用异常设备离线告警">启用异常设备离线告警</td>
+                                <td>管理员</td>
+                                <td class="text-gray-500">2025-05-21 18:45:17</td>
+                                <td class="text-right text-green-500">成功</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-2 truncate max-w-[120px]" title="新增数据源 (声学监测)">新增数据源 (声学监测)</td>
+                                <td>管理员</td>
+                                <td class="text-gray-500">2025-05-21 17:16:09</td>
+                                <td class="text-right text-green-500">成功</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-2 truncate max-w-[120px]" title="更新模型预设 (SDM)">更新模型预设 (SDM)</td>
+                                <td>分析员</td>
+                                <td class="text-gray-500">2025-05-21 16:08:22</td>
+                                <td class="text-right text-green-500">成功</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-2 truncate max-w-[120px]" title="导出操作日志">导出操作日志</td>
+                                <td>管理员</td>
+                                <td class="text-gray-500">2025-05-21 15:50:11</td>
+                                <td class="text-right text-green-500">成功</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-2 truncate max-w-[120px]" title="登录系统">登录系统</td>
+                                <td>管理员</td>
+                                <td class="text-gray-500">2025-05-21 15:20:03</td>
+                                <td class="text-right text-green-500">成功</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <!-- 分页 -->
+                    <div class="flex justify-end items-center mt-auto text-xs text-gray-500 space-x-1">
+                        <button class="w-6 h-6 border rounded hover:bg-gray-50 flex items-center justify-center disabled:opacity-50" disabled><i class="fa-solid fa-angle-left"></i></button>
+                        <button class="w-6 h-6 border rounded bg-green-500 text-white flex items-center justify-center">1</button>
+                        <button class="w-6 h-6 border rounded hover:bg-gray-50 flex items-center justify-center">2</button>
+                        <button class="w-6 h-6 border rounded hover:bg-gray-50 flex items-center justify-center">3</button>
+                        <button class="w-6 h-6 border rounded hover:bg-gray-50 flex items-center justify-center">4</button>
+                        <button class="w-6 h-6 border rounded hover:bg-gray-50 flex items-center justify-center">5</button>
+                        <span>...</span>
+                        <button class="w-6 h-6 border rounded hover:bg-gray-50 flex items-center justify-center">10</button>
+                        <button class="w-6 h-6 border rounded hover:bg-gray-50 flex items-center justify-center"><i class="fa-solid fa-angle-right"></i></button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- 图表初始化脚本 -->
+    <script>
+        // 初始化备份成功率折线图
+        var chartDom = document.getElementById('backup-chart');
+        var myChart = echarts.init(chartDom);
+        var option;
+
+        option = {
+            grid: {
+                top: 5,
+                bottom: 20,
+                left: 30,
+                right: 5
+            },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: ['05-16', '05-17', '05-18', '05-19', '05-20', '05-21', '05-22'],
+                axisLine: { show: false },
+                axisTick: { show: false },
+                axisLabel: { color: '#9ca3af', fontSize: 8 }
+            },
+            yAxis: {
+                type: 'value',
+                min: 0,
+                max: 100,
+                splitLine: { show: false },
+                axisLabel: {
+                    color: '#9ca3af',
+                    fontSize: 8,
+                    formatter: '{value}%'
+                }
+            },
+            series: [
+                {
+                    data: [100, 100, 100, 100, 100, 100, 100],
+                    type: 'line',
+                    symbol: 'circle',
+                    symbolSize: 4,
+                    itemStyle: { color: '#10b981' },
+                    lineStyle: { color: '#10b981', width: 2 },
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(16, 185, 129, 0.4)' },
+                            { offset: 1, color: 'rgba(16, 185, 129, 0)' }
+                        ])
+                    }
+                }
+            ]
+        };
+
+        option && myChart.setOption(option);
+
+        window.addEventListener('resize', function() {
+            myChart.resize();
+        });
+    </script>
+</body>
+</html>

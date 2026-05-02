@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务编排 - 生态决策系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .bg-sidebar { background-color: #0f172a; } /* 微调深色侧边栏 */
+        .text-active { color: #10b981; }
+        .bg-active { background-color: #10b981; }
+        
+        .table-row-hover:hover { background-color: #f8fafc; }
+        
+        /* 自定义 Select 样式 */
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="gray" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
+            background-repeat: no-repeat;
+            background-position-x: 96%;
+            background-position-y: 50%;
+        }
+    </style>
+</head>
+<body class="flex h-screen bg-gray-50 overflow-hidden font-sans text-sm text-gray-700">
+
+    <!-- 侧边栏 (Sidebar) -->
+    <aside class="w-56 bg-sidebar text-gray-300 flex flex-col justify-between shrink-0 shadow-lg z-20">
+        <div class="overflow-y-auto">
+            <!-- Logo区域 -->
+            <div class="h-16 flex items-center px-4 font-bold text-lg text-white space-x-2 border-b border-gray-700/50">
+                <i class="fa-solid fa-leaf text-green-500 text-xl"></i>
+                <div class="flex flex-col">
+                    <span>生态决策系统</span>
+                    <span class="text-[10px] text-gray-400 font-normal">生境评估与智能辅助决策</span>
+                </div>
+            </div>
+            
+            <!-- 导航菜单 -->
+            <nav class="mt-4 px-2 space-y-1">
+                <a href="#" class="flex items-center justify-between px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <div class="flex items-center"><i class="fa-solid fa-house w-6 text-center"></i> 首页总览</div>
+                </a>
+                <a href="#" class="flex items-center justify-between px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <div class="flex items-center"><i class="fa-solid fa-cubes w-6 text-center"></i> 生态资产</div>
+                </a>
+                <a href="#" class="flex items-center justify-between px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <div class="flex items-center"><i class="fa-solid fa-chart-pie w-6 text-center"></i> 模型分析</div>
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-chess-board w-6 text-center"></i> 决策沙盘
+                </a>
+                
+                <!-- 当前激活的菜单项 -->
+                <a href="#" class="flex items-center px-3 py-2.5 bg-active text-white rounded-md mt-2 shadow-lg shadow-green-900/50">
+                    <i class="fa-solid fa-calendar-check w-6 text-center"></i> 任务编排
+                </a>
+
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-video w-6 text-center"></i> 设备管理
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-route w-6 text-center"></i> 巡护管理
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-file-lines w-6 text-center"></i> 报告中心
+                </a>
+                <a href="#" class="flex items-center justify-between px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <div class="flex items-center"><i class="fa-solid fa-gear w-6 text-center"></i> 系统设置</div>
+                </a>
+            </nav>
+        </div>
+
+        <!-- 底部用户信息 -->
+        <div class="p-4 m-2 bg-gray-800/40 rounded-lg flex items-center justify-between cursor-pointer hover:bg-gray-700/50 border border-gray-700/50">
+            <div class="flex items-center space-x-3">
+                <img src="https://i.pravatar.cc/150?img=11" alt="avatar" class="w-8 h-8 rounded-full border border-gray-500">
+                <div class="flex flex-col">
+                    <span class="text-white font-medium text-xs">管理员</span>
+                    <span class="text-[10px] text-gray-400">超级管理员</span>
+                    <span class="text-[10px] text-green-400 flex items-center mt-0.5">
+                        <span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></span> 在线
+                    </span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 主体内容 (Main Content) -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <!-- 顶部 Header -->
+        <header class="h-16 bg-white flex items-center justify-between px-6 shrink-0 shadow-sm z-10">
+            <div class="flex items-center space-x-3 text-gray-600">
+                <i class="fa-solid fa-bars text-gray-400 cursor-pointer hover:text-green-500"></i>
+                <div class="flex flex-col">
+                    <span class="text-base font-bold text-gray-800">任务编排与派发台</span>
+                    <span class="text-[10px] text-gray-400">任务编排 / 智能任务生成与派发</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-6 text-sm">
+                <div class="flex items-center space-x-1 text-gray-500">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span>2024-05-20 10:30:45</span>
+                </div>
+                <div class="flex items-center space-x-1 text-gray-500">
+                    <i class="fa-solid fa-sun text-yellow-500"></i>
+                    <span>20°C 晴</span>
+                </div>
+                <div class="relative cursor-pointer">
+                    <i class="fa-regular fa-bell text-gray-500 text-lg"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] px-1.5 rounded-full border-2 border-white">12</span>
+                </div>
+                <div class="cursor-pointer flex items-center space-x-2">
+                    <img src="https://i.pravatar.cc/150?img=11" class="w-7 h-7 rounded-full border shadow-sm">
+                    <span class="text-gray-600">管理员 <i class="fa-solid fa-angle-down text-xs ml-1"></i></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 可滚动的内容区域 -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+            
+            <!-- 1. 顶部状态数据卡片 (KPIs) -->
+            <div class="grid grid-cols-5 gap-4">
+                <div class="bg-white p-4 rounded-lg border border-gray-100 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center space-x-2 text-green-600 font-medium text-xs mb-2">
+                        <i class="fa-solid fa-microchip"></i> <span>AI建议任务数</span>
+                    </div>
+                    <div class="flex items-end space-x-3">
+                        <span class="text-3xl font-bold text-green-500">18</span><span class="text-xs text-gray-400 mb-1">个</span>
+                    </div>
+                    <div class="text-[10px] text-gray-400 mt-2">较昨日 <span class="text-green-500"><i class="fa-solid fa-arrow-up"></i> 3</span></div>
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-gray-100 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center space-x-2 text-orange-500 font-medium text-xs mb-2">
+                        <i class="fa-regular fa-paper-plane"></i> <span>待派发任务数</span>
+                    </div>
+                    <div class="flex items-end space-x-3">
+                        <span class="text-3xl font-bold text-orange-500">12</span><span class="text-xs text-gray-400 mb-1">个</span>
+                    </div>
+                    <div class="text-[10px] text-gray-400 mt-2">较昨日 <span class="text-orange-500"><i class="fa-solid fa-arrow-up"></i> 2</span></div>
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-gray-100 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center space-x-2 text-blue-500 font-medium text-xs mb-2">
+                        <i class="fa-regular fa-clock"></i> <span>进行中任务数</span>
+                    </div>
+                    <div class="flex items-end space-x-3">
+                        <span class="text-3xl font-bold text-blue-500">27</span><span class="text-xs text-gray-400 mb-1">个</span>
+                    </div>
+                    <div class="text-[10px] text-gray-400 mt-2">较昨日 <span class="text-green-500"><i class="fa-solid fa-arrow-up"></i> 5</span></div>
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-gray-100 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center space-x-2 text-emerald-600 font-medium text-xs mb-2">
+                        <i class="fa-regular fa-circle-check"></i> <span>今日完成任务</span>
+                    </div>
+                    <div class="flex items-end space-x-3">
+                        <span class="text-3xl font-bold text-emerald-500">15</span><span class="text-xs text-gray-400 mb-1">个</span>
+                    </div>
+                    <div class="text-[10px] text-gray-400 mt-2">完成率 <span class="text-emerald-500">62%</span></div>
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-gray-100 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center space-x-2 text-purple-500 font-medium text-xs mb-2">
+                        <i class="fa-solid fa-chart-pie"></i> <span>任务覆盖率</span>
+                    </div>
+                    <div class="flex items-end space-x-3">
+                        <span class="text-3xl font-bold text-purple-500">78</span><span class="text-xs text-gray-400 mb-1">%</span>
+                    </div>
+                    <div class="text-[10px] text-gray-400 mt-2">较昨日 <span class="text-green-500"><i class="fa-solid fa-arrow-up"></i> 6%</span></div>
+                </div>
+            </div>
+
+            <!-- 2. 中间区域：地图与AI建议 (8:4 比例) -->
+            <div class="grid grid-cols-12 gap-4">
+                
+                <!-- 左侧地图区域 (跨8列) -->
+                <div class="col-span-8 bg-white border border-gray-100 rounded-lg shadow-sm p-4 relative flex flex-col min-h-[420px]">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-gray-800">重点巡护推荐区域图</h3>
+                        <i class="fa-solid fa-angle-right text-gray-400 cursor-pointer"></i>
+                    </div>
+                    <div class="flex-1 relative rounded-lg overflow-hidden border border-gray-200">
+                        <!-- 地图背景 (使用深色卫星图，并叠加CSS热力效果) -->
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1524661135-423995f22d0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80')] bg-cover bg-center brightness-75">
+                            <!-- 模拟热力图 -->
+                            <div class="absolute inset-0 bg-gradient-to-r from-green-500/20 via-yellow-500/40 to-red-500/50 mix-blend-overlay"></div>
+                            
+                            <!-- 模拟巡护路线 (虚线) -->
+                            <svg class="absolute inset-0 w-full h-full" style="pointer-events: none;">
+                                <path d="M 150 250 Q 250 150 350 200 T 550 180 T 700 300" fill="transparent" stroke="white" stroke-width="2" stroke-dasharray="5,5" />
+                                <!-- 节点白点 -->
+                                <circle cx="150" cy="250" r="3" fill="white" />
+                                <circle cx="280" cy="180" r="3" fill="white" />
+                                <circle cx="450" cy="200" r="3" fill="white" />
+                                <circle cx="620" cy="240" r="3" fill="white" />
+                                <circle cx="700" cy="300" r="3" fill="white" />
+                            </svg>
+
+                            <!-- 模拟图标点位 -->
+                            <div class="absolute top-1/4 left-1/2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] shadow-lg border-2 border-white animate-bounce"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <div class="absolute top-1/3 left-1/3 w-6 h-6 bg-orange-500 text-white rounded-full flex items-center justify-center text-[10px] shadow border-2 border-white"><i class="fa-solid fa-campground"></i></div>
+                            <div class="absolute top-[20%] right-[30%] w-6 h-6 bg-green-600 text-white rounded flex items-center justify-center text-[10px] shadow border-2 border-white"><i class="fa-solid fa-tree"></i></div>
+                            <div class="absolute bottom-1/3 right-1/4 w-6 h-6 bg-orange-500 text-white rounded-full flex items-center justify-center text-[10px] shadow border-2 border-white"><i class="fa-solid fa-campground"></i></div>
+                            <div class="absolute top-1/4 right-1/2 w-5 h-5 bg-purple-500 text-white rounded flex items-center justify-center text-[10px] shadow border border-white"><i class="fa-solid fa-camera"></i></div>
+                            <div class="absolute bottom-1/4 left-1/2 w-5 h-5 bg-purple-500 text-white rounded flex items-center justify-center text-[10px] shadow border border-white"><i class="fa-solid fa-camera"></i></div>
+                        </div>
+                        
+                        <!-- 左侧深色图例浮窗 -->
+                        <div class="absolute top-4 left-4 bg-gray-900/80 backdrop-blur-sm p-4 rounded-lg shadow-lg text-xs space-y-3 z-10 text-gray-200 border border-gray-700 w-40">
+                            <div class="font-medium text-white mb-2">风险等级</div>
+                            <div class="flex items-center space-x-2"><span class="w-3 h-3 bg-red-500 rounded-sm"></span><span>高风险区域</span></div>
+                            <div class="flex items-center space-x-2"><span class="w-3 h-3 bg-yellow-500 rounded-sm"></span><span>中风险区域</span></div>
+                            <div class="flex items-center space-x-2"><span class="w-3 h-3 bg-green-500 rounded-sm"></span><span>低风险区域</span></div>
+                            <div class="border-t border-gray-700 my-2 pt-2"></div>
+                            <div class="flex items-center space-x-2"><div class="w-4 h-4 bg-yellow-600 text-white rounded flex items-center justify-center text-[8px]"><i class="fa-solid fa-tree"></i></div><span>生态节点</span></div>
+                            <div class="flex items-center space-x-2"><div class="w-4 h-4 bg-blue-500 text-white rounded-full flex items-center justify-center text-[8px]"><i class="fa-solid fa-water"></i></div><span>关键踏脚石</span></div>
+                            <div class="flex items-center space-x-2"><div class="w-4 h-4 bg-purple-500 text-white rounded-full flex items-center justify-center text-[8px]"><i class="fa-solid fa-camera"></i></div><span>红外相机点位</span></div>
+                        </div>
+
+                        <!-- 右侧地图操作控件 -->
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded shadow flex flex-col text-gray-600 z-10 overflow-hidden text-sm">
+                            <button class="p-2 border-b border-gray-200 hover:bg-gray-50 hover:text-green-600"><i class="fa-solid fa-layer-group"></i></button>
+                            <button class="p-2 border-b border-gray-200 hover:bg-gray-50 hover:text-green-600"><i class="fa-solid fa-expand"></i></button>
+                            <button class="p-2 border-b border-gray-200 hover:bg-gray-50 hover:text-green-600"><i class="fa-solid fa-plus"></i></button>
+                            <button class="p-2 hover:bg-gray-50 hover:text-green-600"><i class="fa-solid fa-minus"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧 AI建议 (跨4列) -->
+                <div class="col-span-4 bg-white border border-gray-100 rounded-lg p-4 shadow-sm flex flex-col">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-gray-800">AI智能建议</h3>
+                        <a href="#" class="text-xs text-gray-400 hover:text-green-500">更多 ></a>
+                    </div>
+                    <div class="space-y-4 flex-1 overflow-y-auto">
+                        <!-- Item 1 -->
+                        <div class="flex items-start justify-between border-b border-gray-50 pb-4">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-8 h-8 rounded-full bg-red-100 text-red-500 flex items-center justify-center mt-0.5 shrink-0"><i class="fa-solid fa-triangle-exclamation text-sm"></i></div>
+                                <div>
+                                    <div class="font-bold text-gray-800 text-sm mb-1">建议加强狭点巡护</div>
+                                    <div class="text-[11px] text-gray-500 leading-snug">该区域存在 3 处生态狭点，连通性较弱，建议增加巡护频次</div>
+                                </div>
+                            </div>
+                            <button class="border border-green-500 text-green-600 bg-green-50 hover:bg-green-100 px-3 py-1 rounded text-xs shrink-0 transition ml-2">生成任务</button>
+                        </div>
+                        <!-- Item 2 -->
+                        <div class="flex items-start justify-between border-b border-gray-50 pb-4">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center mt-0.5 shrink-0"><i class="fa-solid fa-person-walking text-sm"></i></div>
+                                <div>
+                                    <div class="font-bold text-gray-800 text-sm mb-1">建议关注人类活动扰动</div>
+                                    <div class="text-[11px] text-gray-500 leading-snug">近期人类活动频次上升，可能对生境造成影响</div>
+                                </div>
+                            </div>
+                            <button class="border border-green-500 text-green-600 bg-green-50 hover:bg-green-100 px-3 py-1 rounded text-xs shrink-0 transition ml-2">生成任务</button>
+                        </div>
+                        <!-- Item 3 -->
+                        <div class="flex items-start justify-between border-b border-gray-50 pb-4">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center mt-0.5 shrink-0"><i class="fa-solid fa-paw text-sm"></i></div>
+                                <div>
+                                    <div class="font-bold text-gray-800 text-sm mb-1">建议监测重点物种栖息地</div>
+                                    <div class="text-[11px] text-gray-500 leading-snug">根据SDM模型，预测到适宜性较高区域</div>
+                                </div>
+                            </div>
+                            <button class="border border-green-500 text-green-600 bg-green-50 hover:bg-green-100 px-3 py-1 rounded text-xs shrink-0 transition ml-2">生成任务</button>
+                        </div>
+                        <!-- Item 4 -->
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-500 flex items-center justify-center mt-0.5 shrink-0"><i class="fa-solid fa-video-slash text-sm"></i></div>
+                                <div>
+                                    <div class="font-bold text-gray-800 text-sm mb-1">建议检查设备异常区域</div>
+                                    <div class="text-[11px] text-gray-500 leading-snug">2 台设备离线，建议安排巡护员现场检查</div>
+                                </div>
+                            </div>
+                            <button class="border border-green-500 text-green-600 bg-green-50 hover:bg-green-100 px-3 py-1 rounded text-xs shrink-0 transition ml-2">生成任务</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 下部区域：配置 / 列表 / 派发 (3:6:3 比例) -->
+            <div class="grid grid-cols-12 gap-4">
+                
+                <!-- 1. 任务生成配置 (跨3列) -->
+                <div class="col-span-3 bg-white border border-gray-100 rounded-lg p-4 shadow-sm flex flex-col h-[320px]">
+                    <h3 class="font-bold text-gray-800 mb-4">任务生成配置</h3>
+                    <form class="space-y-4 flex-1 text-xs">
+                        <div class="flex items-center justify-between">
+                            <label class="text-gray-500">任务类型</label>
+                            <select class="w-3/5 border rounded px-2 py-1.5 outline-none text-gray-700 bg-white focus:border-green-500">
+                                <option>重点巡护</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-gray-500">时间范围</label>
+                            <input type="text" value="2024-05-20 ~ 2024-05-27" class="w-3/5 border rounded px-2 py-1.5 outline-none text-gray-700 text-[10px] text-center focus:border-green-500" readonly>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-gray-500">巡护频次</label>
+                            <select class="w-3/5 border rounded px-2 py-1.5 outline-none text-gray-700 bg-white focus:border-green-500">
+                                <option>1 次 / 周</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="text-gray-500">巡护时长</label>
+                            <select class="w-3/5 border rounded px-2 py-1.5 outline-none text-gray-700 bg-white focus:border-green-500">
+                                <option>1 天</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between pt-2">
+                            <label class="text-gray-500">优先使用离线区域</label>
+                            <!-- 切换开关 -->
+                            <label class="relative inline-flex items-center cursor-pointer">
+                              <input type="checkbox" class="sr-only peer" checked>
+                              <div class="w-8 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-green-500"></div>
+                            </label>
+                        </div>
+                    </form>
+                    <div class="mt-4 flex space-x-3 pt-4 border-t border-gray-50">
+                        <button class="flex-1 border border-gray-200 text-gray-600 rounded py-1.5 text-xs hover:bg-gray-50 transition">重置</button>
+                        <button class="flex-1 bg-green-600 text-white rounded py-1.5 text-xs hover:bg-green-700 transition shadow-sm shadow-green-600/30">生成任务</button>
+                    </div>
+                </div>
+
+                <!-- 2. 待派发任务列表 (跨6列) -->
+                <div class="col-span-6 bg-white border border-gray-100 rounded-lg p-4 shadow-sm flex flex-col h-[320px]">
+                    <h3 class="font-bold text-gray-800 mb-3">待派发任务列表 <span class="font-normal text-gray-500">(12)</span></h3>
+                    
+                    <div class="flex-1 overflow-x-auto">
+                        <table class="w-full text-left text-xs text-gray-600 whitespace-nowrap min-w-[500px]">
+                            <thead class="text-gray-400 border-b border-gray-100">
+                                <tr>
+                                    <th class="py-2 font-normal">任务名称</th>
+                                    <th class="py-2 font-normal">任务类型</th>
+                                    <th class="py-2 font-normal text-center">优先级</th>
+                                    <th class="py-2 font-normal">覆盖区域</th>
+                                    <th class="py-2 font-normal text-center">预计时长</th>
+                                    <th class="py-2 font-normal text-center">建议执行时间</th>
+                                    <th class="py-2 font-normal text-center">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-50">
+                                <tr class="table-row-hover">
+                                    <td class="py-2.5 text-gray-800 truncate max-w-[120px]">狭点保护巡护-01</td>
+                                    <td>重点巡护</td>
+                                    <td class="text-center"><span class="text-red-500 border border-red-200 bg-red-50 px-1.5 rounded">高</span></td>
+                                    <td>北部狭点区</td>
+                                    <td class="text-center">1 天</td>
+                                    <td class="text-center text-gray-500">2024-05-21</td>
+                                    <td class="text-center text-blue-500 space-x-2"><a href="#" class="hover:underline">查看</a> <a href="#" class="text-green-600 hover:underline border border-green-200 px-1 rounded bg-green-50">派发</a></td>
+                                </tr>
+                                <tr class="table-row-hover">
+                                    <td class="py-2.5 text-gray-800 truncate max-w-[120px]">人类活动监测-02</td>
+                                    <td>监测巡护</td>
+                                    <td class="text-center"><span class="text-orange-500 border border-orange-200 bg-orange-50 px-1.5 rounded">中</span></td>
+                                    <td>东部缓冲区</td>
+                                    <td class="text-center">1 天</td>
+                                    <td class="text-center text-gray-500">2024-05-21</td>
+                                    <td class="text-center text-blue-500 space-x-2"><a href="#" class="hover:underline">查看</a> <a href="#" class="text-green-600 hover:underline border border-green-200 px-1 rounded bg-green-50">派发</a></td>
+                                </tr>
+                                <tr class="table-row-hover">
+                                    <td class="py-2.5 text-gray-800 truncate max-w-[120px]">设备检查任务-03</td>
+                                    <td>设备检查</td>
+                                    <td class="text-center"><span class="text-orange-500 border border-orange-200 bg-orange-50 px-1.5 rounded">中</span></td>
+                                    <td>西南山区</td>
+                                    <td class="text-center">0.5 天</td>
+                                    <td class="text-center text-gray-500">2024-05-22</td>
+                                    <td class="text-center text-blue-500 space-x-2"><a href="#" class="hover:underline">查看</a> <a href="#" class="text-green-600 hover:underline border border-green-200 px-1 rounded bg-green-50">派发</a></td>
+                                </tr>
+                                <tr class="table-row-hover">
+                                    <td class="py-2.5 text-gray-800 truncate max-w-[120px]">栖息地监测-04</td>
+                                    <td>物种监测</td>
+                                    <td class="text-center"><span class="text-orange-500 border border-orange-200 bg-orange-50 px-1.5 rounded">中</span></td>
+                                    <td>核心保护区</td>
+                                    <td class="text-center">1 天</td>
+                                    <td class="text-center text-gray-500">2024-05-22</td>
+                                    <td class="text-center text-blue-500 space-x-2"><a href="#" class="hover:underline">查看</a> <a href="#" class="text-green-600 hover:underline border border-green-200 px-1 rounded bg-green-50">派发</a></td>
+                                </tr>
+                                <tr class="table-row-hover">
+                                    <td class="py-2.5 text-gray-800 truncate max-w-[120px]">生态廊道巡护-05</td>
+                                    <td>廊道巡护</td>
+                                    <td class="text-center"><span class="text-blue-500 border border-blue-200 bg-blue-50 px-1.5 rounded">低</span></td>
+                                    <td>南部廊道区</td>
+                                    <td class="text-center">0.5 天</td>
+                                    <td class="text-center text-gray-500">2024-05-23</td>
+                                    <td class="text-center text-blue-500 space-x-2"><a href="#" class="hover:underline">查看</a> <a href="#" class="text-green-600 hover:underline border border-green-200 px-1 rounded bg-green-50">派发</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- 分页 -->
+                    <div class="mt-2 flex justify-between items-center text-[11px] text-gray-500 pt-2 border-t border-gray-50">
+                        <span>共 12 条</span>
+                        <div class="flex items-center space-x-1">
+                            <select class="border rounded px-1 py-0.5 outline-none mr-2"><option>10条/页</option></select>
+                            <button class="w-5 h-5 border rounded hover:bg-gray-50 flex items-center justify-center disabled:opacity-50" disabled><i class="fa-solid fa-angle-left"></i></button>
+                            <button class="w-5 h-5 border rounded bg-green-600 text-white flex items-center justify-center border-green-600">1</button>
+                            <button class="w-5 h-5 border rounded hover:bg-gray-50 flex items-center justify-center">2</button>
+                            <span>...</span>
+                            <button class="w-5 h-5 border rounded hover:bg-gray-50 flex items-center justify-center">2</button>
+                            <button class="w-5 h-5 border rounded hover:bg-gray-50 flex items-center justify-center disabled:opacity-50" disabled><i class="fa-solid fa-angle-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 任务派发列表 (跨3列) -->
+                <div class="col-span-3 bg-white border border-gray-100 rounded-lg p-4 shadow-sm flex flex-col h-[320px]">
+                    <h3 class="font-bold text-gray-800 mb-3">任务派发</h3>
+                    <!-- Tabs -->
+                    <div class="flex space-x-4 text-xs font-medium border-b border-gray-100 mb-3">
+                        <div class="pb-1.5 border-b-2 border-green-500 text-green-600 cursor-pointer">按人员</div>
+                        <div class="pb-1.5 text-gray-400 hover:text-gray-600 cursor-pointer">按小组</div>
+                    </div>
+                    
+                    <!-- 搜索 -->
+                    <div class="flex space-x-2 mb-3 text-xs">
+                        <div class="flex border rounded overflow-hidden flex-1">
+                            <input type="text" placeholder="搜索巡护员姓名" class="px-2 py-1 outline-none w-full bg-gray-50">
+                        </div>
+                        <select class="border rounded px-1 py-1 outline-none text-gray-600 bg-white"><option>全部状态</option></select>
+                    </div>
+
+                    <!-- 人员列表 -->
+                    <div class="flex-1 overflow-y-auto space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <img src="https://i.pravatar.cc/150?img=11" class="w-8 h-8 rounded-full border border-gray-200">
+                                <div>
+                                    <div class="font-bold text-gray-800 text-xs">张三</div>
+                                    <div class="text-[9px] text-gray-400">东部巡护站</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 text-xs">
+                                <span class="flex items-center text-green-500 text-[10px]"><span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></span>在线</span>
+                                <div class="text-center text-[10px] text-gray-500">任务数<br><span class="font-bold text-gray-800 text-xs">5</span></div>
+                                <button class="border border-green-500 text-green-600 bg-green-50 hover:bg-green-100 px-2 py-1 rounded text-[10px]">派发任务</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <img src="https://i.pravatar.cc/150?img=12" class="w-8 h-8 rounded-full border border-gray-200">
+                                <div>
+                                    <div class="font-bold text-gray-800 text-xs">李四</div>
+                                    <div class="text-[9px] text-gray-400">西部巡护站</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 text-xs">
+                                <span class="flex items-center text-green-500 text-[10px]"><span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></span>在线</span>
+                                <div class="text-center text-[10px] text-gray-500">任务数<br><span class="font-bold text-gray-800 text-xs">3</span></div>
+                                <button class="border border-green-500 text-green-600 bg-green-50 hover:bg-green-100 px-2 py-1 rounded text-[10px]">派发任务</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <img src="https://i.pravatar.cc/150?img=13" class="w-8 h-8 rounded-full border border-gray-200 filter grayscale">
+                                <div>
+                                    <div class="font-bold text-gray-800 text-xs">王五</div>
+                                    <div class="text-[9px] text-gray-400">南部巡护站</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 text-xs">
+                                <span class="flex items-center text-gray-400 text-[10px]"><span class="w-1.5 h-1.5 bg-gray-400 rounded-full mr-1"></span>离线</span>
+                                <div class="text-center text-[10px] text-gray-500">任务数<br><span class="font-bold text-gray-800 text-xs">2</span></div>
+                                <button class="border border-green-500 text-green-600 bg-green-50 hover:bg-green-100 px-2 py-1 rounded text-[10px]">派发任务</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-2 w-full border border-gray-200 text-green-600 text-xs py-1.5 rounded hover:bg-gray-50 transition flex items-center justify-center">
+                        <i class="fa-regular fa-paper-plane mr-1"></i> 批量派发任务
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. 底部执行监控与动态 (3:6:3 比例) -->
+            <div class="grid grid-cols-12 gap-4 pb-4">
+                
+                <!-- 监控环形图 (跨3列) -->
+                <div class="col-span-3 bg-white border border-gray-100 rounded-lg p-4 shadow-sm flex items-center h-[120px]">
+                    <div class="w-24 flex flex-col items-center shrink-0">
+                        <div class="font-bold text-gray-800 text-sm mb-1 self-start">任务执行监控</div>
+                        <div id="monitor-chart" class="w-20 h-20 -ml-4"></div>
+                    </div>
+                    <div class="flex-1 grid grid-cols-2 gap-x-2 gap-y-3 pl-2 border-l border-gray-100">
+                        <div>
+                            <div class="text-[10px] text-gray-500">总任务数</div>
+                            <div class="text-lg font-bold text-gray-800">44</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-gray-500">进行中</div>
+                            <div class="text-lg font-bold text-blue-500">27</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-gray-500">已完成</div>
+                            <div class="text-lg font-bold text-green-500">15</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-gray-500">已逾期</div>
+                            <div class="text-lg font-bold text-red-500">2</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 进度趋势图 (跨6列) -->
+                <div class="col-span-6 bg-white border border-gray-100 rounded-lg p-4 shadow-sm flex flex-col h-[120px]">
+                    <div class="flex justify-between items-center mb-1">
+                        <h3 class="font-bold text-gray-800 text-sm">任务进度趋势 <span class="font-normal text-xs text-gray-500">(近7天)</span></h3>
+                    </div>
+                    <div id="trend-chart" class="w-full flex-1 min-h-[70px]"></div>
+                </div>
+
+                <!-- 最近动态 (跨3列) -->
+                <div class="col-span-3 bg-white border border-gray-100 rounded-lg p-4 shadow-sm flex flex-col h-[120px]">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-gray-800 text-sm">最近任务动态</h3>
+                    </div>
+                    <div class="flex-1 overflow-y-auto space-y-2.5 text-[11px]">
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-2 shrink-0"></span><span class="text-gray-500 w-8">张三</span><span class="text-gray-700 truncate w-32">完成了任务：狭点保护巡护-01</span></div>
+                            <span class="text-gray-400 shrink-0">10:20</span>
+                        </div>
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mr-2 shrink-0"></span><span class="text-gray-500 w-8">李四</span><span class="text-gray-700 truncate w-32">上报了巡护记录和照片</span></div>
+                            <span class="text-gray-400 shrink-0">09:48</span>
+                        </div>
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-orange-500 mr-2 shrink-0"></span><span class="text-gray-500 w-8">系统</span><span class="text-gray-700 truncate w-32">派发了新任务：栖息地监测-04</span></div>
+                            <span class="text-gray-400 shrink-0">09:30</span>
+                        </div>
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-purple-500 mr-2 shrink-0"></span><span class="text-gray-500 w-8">王五</span><span class="text-gray-700 truncate w-32">上报了设备检查结果</span></div>
+                            <span class="text-gray-400 shrink-0">09:15</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- 图表初始化脚本 -->
+    <script>
+        // 1. 任务执行监控 - 环形进度图
+        var monitorChartDom = document.getElementById('monitor-chart');
+        var monitorChart = echarts.init(monitorChartDom);
+        var monitorOption = {
+            series: [{
+                type: 'pie',
+                radius: ['70%', '85%'],
+                center: ['50%', '50%'],
+                hoverAnimation: false,
+                label: {
+                    show: true,
+                    position: 'center',
+                    formatter: '{value|62%}\n{name|总体完成率}',
+                    rich: {
+                        value: { fontSize: 16, fontWeight: 'bold', color: '#10b981', padding: [0, 0, 2, 0] },
+                        name: { fontSize: 8, color: '#6b7280' }
+                    }
+                },
+                labelLine: { show: false },
+                data: [
+                    { value: 62, itemStyle: { color: '#10b981' } }, // 已完成
+                    { value: 38, itemStyle: { color: '#f3f4f6' } }  // 剩余
+                ]
+            }]
+        };
+        monitorChart.setOption(monitorOption);
+
+        // 2. 任务进度趋势 - 双折线图
+        var trendChartDom = document.getElementById('trend-chart');
+        var trendChart = echarts.init(trendChartDom);
+        var trendOption = {
+            grid: { top: 20, right: 10, bottom: 20, left: 20 },
+            legend: {
+                top: -5,
+                right: 0,
+                icon: 'circle',
+                itemWidth: 6,
+                textStyle: { fontSize: 10, color: '#6b7280' },
+                data: ['完成任务数', '新增任务数']
+            },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: ['05-14', '05-15', '05-16', '05-17', '05-18', '05-19', '05-20'],
+                axisLine: { lineStyle: { color: '#e5e7eb' } },
+                axisLabel: { color: '#9ca3af', fontSize: 9 },
+                axisTick: { show: false }
+            },
+            yAxis: {
+                type: 'value',
+                min: 0,
+                max: 30,
+                splitNumber: 3,
+                splitLine: { lineStyle: { type: 'dashed', color: '#f3f4f6' } },
+                axisLabel: { color: '#9ca3af', fontSize: 9, margin: 4 }
+            },
+            series: [
+                {
+                    name: '完成任务数',
+                    type: 'line',
+                    smooth: true,
+                    symbol: 'circle',
+                    symbolSize: 4,
+                    itemStyle: { color: '#10b981' }, // 绿色
+                    lineStyle: { width: 1.5 },
+                    data: [12, 18, 14, 22, 19, 24, 15]
+                },
+                {
+                    name: '新增任务数',
+                    type: 'line',
+                    smooth: true,
+                    symbol: 'circle',
+                    symbolSize: 4,
+                    itemStyle: { color: '#3b82f6' }, // 蓝色
+                    lineStyle: { width: 1.5 },
+                    data: [8, 12, 9, 16, 15, 18, 12]
+                }
+            ]
+        };
+        trendChart.setOption(trendOption);
+
+        // 监听窗口大小改变，自适应图表尺寸
+        window.addEventListener('resize', function() {
+            monitorChart.resize();
+            trendChart.resize();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模型分析 - 生态决策系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .bg-sidebar { background-color: #0c1922; }
+        .text-active { color: #10b981; }
+        .bg-active { background-color: #10b981; }
+        
+        /* 范围选择器重置样式 */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid #3b82f6;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #e5e7eb;
+            border-radius: 2px;
+        }
+        /* 利用 Tailwind accent-color 作为简易替代 */
+        .range-styled { accent-color: #3b82f6; }
+
+        /* SVG 环形进度条 */
+        .circular-chart { display: block; margin: 0 auto; max-width: 80%; max-height: 250px; }
+        .circle-bg { fill: none; stroke: #f3f4f6; stroke-width: 3.8; }
+        .circle { fill: none; stroke-width: 3.8; stroke-linecap: round; animation: progress 1s ease-out forwards; }
+        @keyframes progress { 0% { stroke-dasharray: 0 100; } }
+        .circular-chart.green .circle { stroke: #10b981; }
+        .percentage { fill: #374151; font-family: sans-serif; font-weight: bold; font-size: 8px; text-anchor: middle; }
+
+        /* 自定义 Select 下拉箭头隐藏 */
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="gray" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
+            background-repeat: no-repeat;
+            background-position-x: 98%;
+            background-position-y: 50%;
+        }
+    </style>
+</head>
+<body class="flex h-screen bg-gray-50 overflow-hidden font-sans text-sm text-gray-700">
+
+    <!-- 侧边栏 (Sidebar) -->
+    <aside class="w-56 bg-sidebar text-gray-300 flex flex-col justify-between shrink-0 shadow-lg z-20">
+        <div class="overflow-y-auto">
+            <!-- Logo区域 -->
+            <div class="h-16 flex items-center px-4 font-bold text-lg text-white space-x-2 border-b border-gray-700/50">
+                <i class="fa-solid fa-leaf text-green-500 text-xl"></i>
+                <div class="flex flex-col">
+                    <span>生态决策系统</span>
+                    <span class="text-[10px] text-gray-400 font-normal">生境评估与智能辅助决策</span>
+                </div>
+            </div>
+            
+            <!-- 导航菜单 -->
+            <nav class="mt-4 px-2 space-y-1">
+                <a href="#" class="flex items-center justify-between px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <div class="flex items-center"><i class="fa-solid fa-house w-6 text-center"></i> 首页总览</div>
+                </a>
+                <a href="#" class="flex items-center justify-between px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <div class="flex items-center"><i class="fa-solid fa-cubes w-6 text-center"></i> 生态资产</div>
+                </a>
+                
+                <!-- 当前激活的菜单项 -->
+                <a href="#" class="flex items-center px-3 py-2.5 bg-active text-white rounded-md mt-2 shadow-lg shadow-green-900/50">
+                    <i class="fa-solid fa-chart-pie w-6 text-center"></i> 模型分析
+                </a>
+
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-chess-board w-6 text-center"></i> 决策沙盘
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-calendar-check w-6 text-center"></i> 任务编排
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-video w-6 text-center"></i> 设备管理
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-route w-6 text-center"></i> 巡护管理
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-file-lines w-6 text-center"></i> 报告中心
+                </a>
+                <a href="#" class="flex items-center justify-between px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <div class="flex items-center"><i class="fa-solid fa-gear w-6 text-center"></i> 系统设置</div>
+                </a>
+            </nav>
+        </div>
+
+        <div>
+            <!-- AI 助手卡片 -->
+            <div class="mx-3 mb-2 bg-[#122436] rounded-lg p-3 border border-gray-700/50 flex flex-col items-center text-center">
+                <div class="w-10 h-10 bg-blue-500/20 rounded-full flex items-center justify-center text-blue-400 mb-2">
+                    <i class="fa-solid fa-robot text-lg"></i>
+                </div>
+                <div class="text-white font-bold text-sm">AI 助手</div>
+                <div class="text-[10px] text-gray-400 mt-1 mb-3">模型运行、参数建议</div>
+                <button class="bg-[#1e3a5f] hover:bg-[#2a4d7a] text-blue-300 text-xs py-1.5 px-4 rounded-full transition w-full">立即咨询</button>
+            </div>
+
+            <!-- 底部用户信息 -->
+            <div class="p-4 m-2 bg-gray-800/40 rounded-lg flex items-center justify-between cursor-pointer hover:bg-gray-700/50 border border-gray-700/50">
+                <div class="flex items-center space-x-3">
+                    <img src="https://i.pravatar.cc/150?img=11" alt="avatar" class="w-8 h-8 rounded-full border border-gray-500">
+                    <div class="flex flex-col">
+                        <span class="text-white font-medium text-xs">管理员</span>
+                        <span class="text-[10px] text-gray-400">超级管理员</span>
+                        <span class="text-[10px] text-green-400 flex items-center mt-0.5">
+                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></span> 在线
+                        </span>
+                    </div>
+                </div>
+                <i class="fa-solid fa-angle-right text-gray-500 text-xs"></i>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 主体内容 (Main Content) -->
+    <main class="flex-1 flex flex-col overflow-hidden bg-white">
+        <!-- 顶部 Header -->
+        <header class="h-16 bg-white flex items-center justify-between px-6 shrink-0 shadow-sm z-10 border-b border-gray-100">
+            <div class="flex items-center space-x-3 text-gray-600">
+                <i class="fa-solid fa-bars text-gray-400 cursor-pointer hover:text-green-500"></i>
+                <div class="flex flex-col">
+                    <span class="text-base font-bold text-gray-800">模型分析</span>
+                    <span class="text-[10px] text-gray-400">数据上传与分析</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-6 text-sm">
+                <div class="flex items-center space-x-1 text-gray-500">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span>2024-05-20 10:30:45</span>
+                </div>
+                <div class="flex items-center space-x-1 text-gray-500">
+                    <i class="fa-solid fa-sun text-yellow-500"></i>
+                    <span>20°C 晴</span>
+                </div>
+                <div class="relative cursor-pointer">
+                    <i class="fa-regular fa-bell text-gray-500 text-lg"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] px-1.5 rounded-full border-2 border-white">12</span>
+                </div>
+                <div class="cursor-pointer flex items-center space-x-2">
+                    <img src="https://i.pravatar.cc/150?img=11" class="w-7 h-7 rounded-full border shadow-sm">
+                    <span class="text-gray-600">管理员 <i class="fa-solid fa-angle-down text-xs ml-1"></i></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 内部可滚动区域 -->
+        <div class="flex-1 overflow-y-auto p-5 bg-gray-50/50 flex flex-col">
+            
+            <!-- 步骤条 (Stepper) -->
+            <div class="flex justify-between items-center mb-6 px-10 relative">
+                <div class="absolute top-1/2 left-24 right-24 h-[1px] bg-gray-200 border-t border-dashed border-gray-300 -z-10"></div>
+                
+                <div class="flex flex-col items-center bg-gray-50/50 px-2">
+                    <div class="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center mb-1 shadow-sm shadow-green-500/30">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div class="text-sm font-bold text-gray-800">数据上传</div>
+                    <div class="text-[10px] text-gray-400">上传所需数据文件</div>
+                </div>
+                <div class="flex flex-col items-center bg-gray-50/50 px-2">
+                    <div class="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center mb-1 shadow-sm shadow-green-600/30">
+                        2
+                    </div>
+                    <div class="text-sm font-bold text-gray-800">参数设置</div>
+                    <div class="text-[10px] text-gray-400">选择模型与参数配置</div>
+                </div>
+                <div class="flex flex-col items-center bg-gray-50/50 px-2">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center mb-1">
+                        3
+                    </div>
+                    <div class="text-sm font-medium text-gray-500">模型运行</div>
+                    <div class="text-[10px] text-gray-400">运行模型与计算</div>
+                </div>
+                <div class="flex flex-col items-center bg-gray-50/50 px-2 relative">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center mb-1">
+                        4
+                    </div>
+                    <div class="text-sm font-medium text-gray-500">结果查看</div>
+                    <div class="text-[10px] text-gray-400">查看分析结果</div>
+                    <a href="#" class="absolute -right-8 top-0 flex items-center text-gray-400 hover:text-gray-600 text-xs">
+                        <i class="fa-regular fa-circle-question mr-1"></i> 使用帮助
+                    </a>
+                </div>
+            </div>
+
+            <!-- 三列核心内容区 -->
+            <div class="grid grid-cols-3 gap-5 flex-1">
+                
+                <!-- 左列：数据上传 -->
+                <div class="bg-white border border-gray-100 rounded-xl p-5 shadow-sm flex flex-col">
+                    <div class="flex items-center space-x-2 text-green-600 font-bold text-base mb-1">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> <span>数据上传</span>
+                    </div>
+                    <p class="text-xs text-gray-400 mb-4">支持多种格式文件上传</p>
+
+                    <!-- 拖拽上传区 -->
+                    <div class="border-2 border-dashed border-gray-200 rounded-xl bg-gray-50/50 p-6 flex flex-col items-center justify-center cursor-pointer hover:bg-green-50/50 hover:border-green-300 transition mb-5">
+                        <div class="text-green-500 text-4xl mb-3"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                        <div class="text-sm text-gray-700 font-bold">点击或拖拽文件到此处上传</div>
+                        <div class="text-xs text-gray-400 mt-1">支持 TIF、SHP、CSV、GeoJSON 等格式</div>
+                    </div>
+
+                    <!-- 已上传列表 -->
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="font-bold text-gray-800 text-sm">已上传文件 (6)</h4>
+                    </div>
+                    
+                    <div class="flex-1 overflow-y-auto space-y-2 pr-1">
+                        <!-- File 1 -->
+                        <div class="flex items-center justify-between p-2.5 border border-gray-100 rounded-lg hover:bg-gray-50 group">
+                            <div class="flex items-center space-x-3 overflow-hidden">
+                                <div class="w-8 h-8 rounded bg-green-100 text-green-600 flex items-center justify-center text-[10px] font-bold shrink-0">TIF</div>
+                                <div class="truncate">
+                                    <div class="text-sm text-gray-800 font-medium truncate w-32" title="dem_30m.tif">dem_30m.tif</div>
+                                    <div class="text-[10px] text-gray-400 flex space-x-2"><span>21.4 MB</span><span>2024-05-20 10:15</span></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2 shrink-0">
+                                <span class="bg-green-50 text-green-600 border border-green-100 text-[10px] px-1.5 py-0.5 rounded">已校验</span>
+                                <i class="fa-solid fa-xmark text-gray-300 hover:text-red-500 cursor-pointer"></i>
+                            </div>
+                        </div>
+                        <!-- File 2 -->
+                        <div class="flex items-center justify-between p-2.5 border border-gray-100 rounded-lg hover:bg-gray-50 group">
+                            <div class="flex items-center space-x-3 overflow-hidden">
+                                <div class="w-8 h-8 rounded bg-green-100 text-green-600 flex items-center justify-center text-[10px] font-bold shrink-0">TIF</div>
+                                <div class="truncate">
+                                    <div class="text-sm text-gray-800 font-medium truncate w-32" title="ndvi_2024.tif">ndvi_2024.tif</div>
+                                    <div class="text-[10px] text-gray-400 flex space-x-2"><span>18.7 MB</span><span>2024-05-20 10:16</span></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2 shrink-0">
+                                <span class="bg-green-50 text-green-600 border border-green-100 text-[10px] px-1.5 py-0.5 rounded">已校验</span>
+                                <i class="fa-solid fa-xmark text-gray-300 hover:text-red-500 cursor-pointer"></i>
+                            </div>
+                        </div>
+                        <!-- File 3 -->
+                        <div class="flex items-center justify-between p-2.5 border border-gray-100 rounded-lg hover:bg-gray-50 group">
+                            <div class="flex items-center space-x-3 overflow-hidden">
+                                <div class="w-8 h-8 rounded bg-orange-100 text-orange-500 flex items-center justify-center text-[10px] font-bold shrink-0">SHP</div>
+                                <div class="truncate">
+                                    <div class="text-sm text-gray-800 font-medium truncate w-32" title="landuse.shp">landuse.shp</div>
+                                    <div class="text-[10px] text-gray-400 flex space-x-2"><span>12.6 MB</span><span>2024-05-20 10:16</span></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2 shrink-0">
+                                <span class="bg-green-50 text-green-600 border border-green-100 text-[10px] px-1.5 py-0.5 rounded">已校验</span>
+                                <i class="fa-solid fa-xmark text-gray-300 hover:text-red-500 cursor-pointer"></i>
+                            </div>
+                        </div>
+                        <!-- File 4 -->
+                        <div class="flex items-center justify-between p-2.5 border border-gray-100 rounded-lg hover:bg-gray-50 group">
+                            <div class="flex items-center space-x-3 overflow-hidden">
+                                <div class="w-8 h-8 rounded bg-emerald-100 text-emerald-600 flex items-center justify-center text-[10px] font-bold shrink-0">CSV</div>
+                                <div class="truncate">
+                                    <div class="text-sm text-gray-800 font-medium truncate w-32" title="camera_points.csv">camera_points.csv</div>
+                                    <div class="text-[10px] text-gray-400 flex space-x-2"><span>2.1 MB</span><span>2024-05-20 10:17</span></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2 shrink-0">
+                                <span class="bg-green-50 text-green-600 border border-green-100 text-[10px] px-1.5 py-0.5 rounded">已校验</span>
+                                <i class="fa-solid fa-xmark text-gray-300 hover:text-red-500 cursor-pointer"></i>
+                            </div>
+                        </div>
+                        <!-- File 5 -->
+                        <div class="flex items-center justify-between p-2.5 border border-gray-100 rounded-lg hover:bg-gray-50 group">
+                            <div class="flex items-center space-x-3 overflow-hidden">
+                                <div class="w-8 h-8 rounded bg-orange-100 text-orange-500 flex items-center justify-center text-[10px] font-bold shrink-0">SHP</div>
+                                <div class="truncate">
+                                    <div class="text-sm text-gray-800 font-medium truncate w-32" title="roads.shp">roads.shp</div>
+                                    <div class="text-[10px] text-gray-400 flex space-x-2"><span>8.3 MB</span><span>2024-05-20 10:17</span></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2 shrink-0">
+                                <span class="bg-green-50 text-green-600 border border-green-100 text-[10px] px-1.5 py-0.5 rounded">已校验</span>
+                                <i class="fa-solid fa-xmark text-gray-300 hover:text-red-500 cursor-pointer"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="w-full mt-4 py-2 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition text-sm">清空全部</button>
+                </div>
+
+                <!-- 中列：模型选择与参数设置 -->
+                <div class="bg-white border border-gray-100 rounded-xl p-5 shadow-sm flex flex-col relative">
+                    <!-- 中间的垂直分隔虚线 (视觉辅助) -->
+                    <div class="absolute right-0 top-10 bottom-10 w-[1px] border-r border-dashed border-gray-200"></div>
+
+                    <div class="flex items-center space-x-2 text-blue-600 font-bold text-base mb-1">
+                        <i class="fa-solid fa-cube"></i> <span>模型选择</span>
+                    </div>
+                    <p class="text-xs text-gray-400 mb-4">选择分析模型</p>
+
+                    <!-- 模型卡片 -->
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <!-- Active Card -->
+                        <div class="border-2 border-green-500 rounded-xl bg-green-50/10 p-3 cursor-pointer relative overflow-hidden group flex flex-col h-32 justify-between shadow-sm shadow-green-500/10">
+                            <div class="text-center z-10">
+                                <div class="font-bold text-gray-800 text-sm">物种分布模型 (SDM)</div>
+                                <div class="text-[10px] text-gray-500 mt-0.5">基于MaxEnt算法评估生境适宜性</div>
+                            </div>
+                            <div class="mx-auto bg-green-500 text-white text-[9px] px-2 py-0.5 rounded mt-1 z-10">当前选择</div>
+                            <!-- 模拟底层配图 -->
+                            <div class="absolute bottom-0 left-0 right-0 h-16 bg-[url('https://images.unsplash.com/photo-1623869686008-0118e9571fa0?auto=format&fit=crop&w=400&q=80')] bg-cover bg-bottom opacity-40 mix-blend-multiply"></div>
+                            <!-- 底部图例 -->
+                            <div class="absolute bottom-1.5 left-2 right-2 flex items-center justify-between text-[8px] text-gray-600 z-10">
+                                <span>低适宜性</span>
+                                <div class="flex-1 h-1 mx-1 bg-gradient-to-r from-blue-100 via-green-300 to-red-500 rounded-full"></div>
+                                <span>高适宜性</span>
+                            </div>
+                        </div>
+
+                        <!-- Inactive Card -->
+                        <div class="border border-gray-200 rounded-xl bg-white p-3 cursor-pointer hover:border-blue-300 transition relative overflow-hidden group flex flex-col h-32">
+                            <div class="text-center z-10">
+                                <div class="font-bold text-gray-700 text-sm">电路理论模型 (Circuitscape)</div>
+                                <div class="text-[10px] text-gray-400 mt-0.5">基于电路理论评估物种连通性</div>
+                            </div>
+                            <!-- 模拟底层配图 (连通性网络) -->
+                            <div class="absolute bottom-0 left-0 right-0 h-16 opacity-30 flex items-center justify-center pointer-events-none">
+                                <svg width="100%" height="100%" viewBox="0 0 100 50">
+                                    <path d="M10,40 L30,20 L50,30 L80,10 M30,20 L40,45 L80,10 M10,40 L50,30 L40,45" stroke="#3b82f6" stroke-width="1" fill="none"/>
+                                    <circle cx="10" cy="40" r="2" fill="#3b82f6"/><circle cx="30" cy="20" r="2" fill="#3b82f6"/><circle cx="50" cy="30" r="2" fill="#3b82f6"/><circle cx="80" cy="10" r="2" fill="#3b82f6"/><circle cx="40" cy="45" r="2" fill="#3b82f6"/>
+                                </svg>
+                            </div>
+                            <!-- 底部图例 -->
+                            <div class="absolute bottom-1.5 left-2 right-2 flex items-center justify-between text-[8px] text-gray-500 z-10">
+                                <span>低连通性</span>
+                                <div class="flex-1 h-1 mx-1 bg-gradient-to-r from-gray-200 to-blue-600 rounded-full"></div>
+                                <span>高连通性</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 参数设置 -->
+                    <div class="flex items-center space-x-2 text-green-600 font-bold text-base mb-1">
+                        <i class="fa-solid fa-sliders"></i> <span>模型参数设置</span>
+                    </div>
+                    <p class="text-xs text-gray-400 mb-4">配置模型运行参数</p>
+
+                    <form class="space-y-4 flex-1">
+                        <!-- Param 1 -->
+                        <div class="flex items-center justify-between group">
+                            <div class="w-1/3">
+                                <div class="text-sm font-medium text-gray-800">特征选择阈值</div>
+                                <div class="text-[10px] text-gray-400">过滤低贡献度特征</div>
+                            </div>
+                            <div class="flex-1 flex items-center space-x-3 px-2">
+                                <input type="range" min="0" max="1" step="0.1" value="0.7" class="range-styled w-full">
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="text" value="0.7" class="w-12 text-center border border-gray-200 rounded py-1 text-sm outline-none focus:border-blue-500">
+                                <i class="fa-regular fa-circle-question text-gray-300 hover:text-gray-500 cursor-pointer"></i>
+                            </div>
+                        </div>
+                        <!-- Param 2 -->
+                        <div class="flex items-center justify-between group">
+                            <div class="w-1/3">
+                                <div class="text-sm font-medium text-gray-800">正则化惩罚</div>
+                                <div class="text-[10px] text-gray-400">控制模型复杂度</div>
+                            </div>
+                            <div class="flex-1 flex items-center space-x-3 px-2">
+                                <input type="range" min="0" max="5" step="0.5" value="1.0" class="range-styled w-full">
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="text" value="1.0" class="w-12 text-center border border-gray-200 rounded py-1 text-sm outline-none focus:border-blue-500">
+                                <i class="fa-regular fa-circle-question text-gray-300 hover:text-gray-500 cursor-pointer"></i>
+                            </div>
+                        </div>
+                        <!-- Param 3 -->
+                        <div class="flex items-center justify-between group">
+                            <div class="w-1/3">
+                                <div class="text-sm font-medium text-gray-800">迭代次数</div>
+                                <div class="text-[10px] text-gray-400">模型训练迭代次数</div>
+                            </div>
+                            <div class="flex-1 flex items-center space-x-3 px-2">
+                                <input type="range" min="100" max="2000" step="100" value="500" class="range-styled w-full">
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="text" value="500" class="w-12 text-center border border-gray-200 rounded py-1 text-sm outline-none focus:border-blue-500">
+                                <i class="fa-regular fa-circle-question text-gray-300 hover:text-gray-500 cursor-pointer"></i>
+                            </div>
+                        </div>
+                        <!-- Param 4 -->
+                        <div class="flex items-center justify-between group pt-1">
+                            <div class="w-1/3">
+                                <div class="text-sm font-medium text-gray-800">输出分辨率</div>
+                                <div class="text-[10px] text-gray-400">输出结果的空间分辨率</div>
+                            </div>
+                            <div class="flex-1 flex justify-end px-2">
+                                <select class="w-full border border-gray-200 rounded py-1.5 px-3 outline-none text-gray-700 bg-white focus:border-blue-500 text-sm">
+                                    <option>30m</option>
+                                    <option>10m</option>
+                                    <option>90m</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center space-x-2 pl-2">
+                                <i class="fa-regular fa-circle-question text-gray-300 hover:text-gray-500 cursor-pointer"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- 高级参数 折叠面板 -->
+                        <div class="pt-2 border-t border-gray-100">
+                            <div class="flex justify-between items-center cursor-pointer text-blue-600 hover:text-blue-700">
+                                <span class="text-sm font-medium">高级参数 (可选)</span>
+                                <i class="fa-solid fa-angle-down"></i>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- 底部按钮组 -->
+                    <div class="mt-auto pt-4 flex space-x-3 justify-end">
+                        <button class="border border-gray-300 text-gray-600 rounded-lg px-6 py-2 text-sm hover:bg-gray-50 transition">恢复默认</button>
+                        <button class="bg-green-600 text-white rounded-lg px-6 py-2 text-sm hover:bg-green-700 transition shadow-md shadow-green-600/20">保存参数</button>
+                    </div>
+                </div>
+
+                <!-- 右列：运行进度与日志 -->
+                <div class="flex flex-col space-y-4">
+                    
+                    <!-- 运行进度面板 -->
+                    <div class="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                        <div class="flex items-center space-x-2 text-blue-500 font-bold text-base mb-1">
+                            <i class="fa-solid fa-gear fa-spin"></i> <span>运行进度</span>
+                        </div>
+                        <p class="text-xs text-gray-400 mb-4">模型运行状态</p>
+
+                        <!-- 环形进度条与信息 -->
+                        <div class="flex items-center justify-center space-x-6 mb-6">
+                            <!-- SVG 环形图 -->
+                            <div class="relative w-24 h-24">
+                                <svg viewBox="0 0 36 36" class="circular-chart green w-full h-full">
+                                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <!-- 65% dasharray = 65, 100 -->
+                                    <path class="circle" stroke-dasharray="65, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <text x="18" y="21.5" class="percentage text-2xl" fill="#1f2937">65%</text>
+                                </svg>
+                            </div>
+                            <!-- 运行详情 -->
+                            <div class="space-y-1.5 text-xs">
+                                <div class="font-bold text-gray-800 text-base mb-2">模型运行中...</div>
+                                <div class="flex text-gray-500"><span class="w-20">预计剩余时间:</span> <span class="text-gray-800 font-mono">00:12:45</span></div>
+                                <div class="flex text-gray-500"><span class="w-20">已用时间:</span> <span class="text-gray-800 font-mono">00:25:30</span></div>
+                                <div class="flex text-gray-500"><span class="w-20">开始时间:</span> <span class="text-gray-800 font-mono">2024-05-20 10:05:15</span></div>
+                            </div>
+                        </div>
+
+                        <!-- 横向步骤条 -->
+                        <div class="relative flex justify-between items-center text-[10px] px-2 mb-2">
+                            <div class="absolute left-6 right-6 top-3 h-0.5 bg-gray-200 -z-10"></div>
+                            <!-- Line fill for 65% -->
+                            <div class="absolute left-6 top-3 h-0.5 bg-green-500 -z-10" style="width: 55%;"></div>
+
+                            <div class="flex flex-col items-center">
+                                <div class="w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center mb-1"><i class="fa-solid fa-check text-[10px]"></i></div>
+                                <span class="text-gray-800">数据预处理</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center mb-1"><i class="fa-solid fa-check text-[10px]"></i></div>
+                                <span class="text-gray-800">特征提取</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <!-- 正在进行的步骤 -->
+                                <div class="w-6 h-6 rounded-full bg-white border-2 border-green-500 text-green-500 flex items-center justify-center mb-1 relative">
+                                    <div class="w-2.5 h-2.5 bg-green-500 rounded-full"></div>
+                                </div>
+                                <span class="text-green-600 font-bold">模型训练</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="w-6 h-6 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center mb-1"></div>
+                                <span class="text-gray-400">结果生成</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 运行日志面板 -->
+                    <div class="bg-white border border-gray-100 rounded-xl p-5 shadow-sm flex-1 flex flex-col">
+                        <div class="flex justify-between items-center mb-3">
+                            <div class="font-bold text-gray-800 text-sm">运行日志</div>
+                            <a href="#" class="text-blue-500 text-xs hover:underline">查看全部</a>
+                        </div>
+                        <div class="space-y-2 text-xs text-gray-600 flex-1 overflow-y-auto pr-1">
+                            <div class="flex justify-between items-start group">
+                                <span class="font-mono text-gray-400 w-16">10:05:15</span>
+                                <span class="flex-1 truncate">开始数据预处理...</span>
+                                <i class="fa-solid fa-check text-green-500"></i>
+                            </div>
+                            <div class="flex justify-between items-start group">
+                                <span class="font-mono text-gray-400 w-16">10:07:32</span>
+                                <span class="flex-1 truncate">完成数据对齐与裁剪</span>
+                                <i class="fa-solid fa-check text-green-500"></i>
+                            </div>
+                            <div class="flex justify-between items-start group">
+                                <span class="font-mono text-gray-400 w-16">10:10:05</span>
+                                <span class="flex-1 truncate">环境特征提取完成</span>
+                                <i class="fa-solid fa-check text-green-500"></i>
+                            </div>
+                            <div class="flex justify-between items-start group">
+                                <span class="font-mono text-gray-400 w-16">10:12:18</span>
+                                <span class="flex-1 truncate">开始SDM模型训练...</span>
+                                <span class="text-blue-500 text-[10px] px-1 border border-blue-200 rounded bg-blue-50">进行中</span>
+                            </div>
+                            <div class="flex justify-between items-start group text-gray-400">
+                                <span class="font-mono w-16">10:20:45</span>
+                                <span class="flex-1 truncate">完成SDM模型训练</span>
+                            </div>
+                            <div class="flex justify-between items-start group text-gray-400">
+                                <span class="font-mono w-16">10:22:30</span>
+                                <span class="flex-1 truncate">开始阻力面构建...</span>
+                            </div>
+                            <div class="flex justify-between items-start group text-gray-400">
+                                <span class="font-mono w-16">10:24:10</span>
+                                <span class="flex-1 truncate">阻力面构建完成</span>
+                            </div>
+                            <div class="flex justify-between items-start group text-gray-400">
+                                <span class="font-mono w-16">10:25:15</span>
+                                <span class="flex-1 truncate">开始Circuitscape计算...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 快捷操作入口 -->
+                    <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm">
+                        <div class="flex items-center space-x-2 text-green-600 font-bold text-sm mb-3">
+                            <i class="fa-solid fa-bolt"></i> <span>快速操作</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2">
+                            <a href="#" class="border border-gray-100 rounded-lg p-2 flex flex-col items-center justify-center hover:bg-gray-50 hover:border-green-300 transition group">
+                                <i class="fa-solid fa-database text-green-500 text-lg mb-1 group-hover:scale-110 transition-transform"></i>
+                                <span class="text-[10px] text-gray-700 font-medium mt-1">数据管理</span>
+                            </a>
+                            <a href="#" class="border border-gray-100 rounded-lg p-2 flex flex-col items-center justify-center hover:bg-gray-50 hover:border-purple-300 transition group">
+                                <i class="fa-solid fa-clock-rotate-left text-purple-500 text-lg mb-1 group-hover:scale-110 transition-transform"></i>
+                                <span class="text-[10px] text-gray-700 font-medium mt-1">历史任务</span>
+                            </a>
+                            <a href="#" class="border border-gray-100 rounded-lg p-2 flex flex-col items-center justify-center hover:bg-gray-50 hover:border-blue-300 transition group">
+                                <i class="fa-solid fa-circle-info text-blue-500 text-lg mb-1 group-hover:scale-110 transition-transform"></i>
+                                <span class="text-[10px] text-gray-700 font-medium mt-1">使用指南</span>
+                            </a>
+                            <a href="#" class="border border-gray-100 rounded-lg p-2 flex flex-col items-center justify-center hover:bg-gray-50 hover:border-orange-300 transition group">
+                                <i class="fa-solid fa-circle-play text-orange-500 text-lg mb-1 group-hover:scale-110 transition-transform"></i>
+                                <span class="text-[10px] text-gray-700 font-medium mt-1">视频教程</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部提示信息 -->
+            <div class="mt-4 bg-green-50 border border-green-100 text-green-700 p-3 rounded-lg flex items-center text-xs shadow-sm">
+                <i class="fa-regular fa-lightbulb text-green-500 text-base mr-3 ml-1"></i>
+                <span><span class="font-bold">提示：</span>建议先上传 DEM、NDVI、土地利用等基础数据，再运行模型分析以获得更准确的结果。</span>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

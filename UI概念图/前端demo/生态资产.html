@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生态资产 - 生态决策系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .bg-sidebar { background-color: #0c2b22; }
+        .text-active { color: #10b981; }
+        .bg-active { background-color: #10b981; }
+        
+        /* 针对表格和列表的精细控制 */
+        .table-row-hover:hover { background-color: #f8fafc; }
+    </style>
+</head>
+<body class="flex h-screen bg-gray-100 overflow-hidden font-sans text-sm text-gray-700">
+
+    <!-- 侧边栏 (Sidebar) -->
+    <aside class="w-56 bg-sidebar text-gray-300 flex flex-col justify-between shrink-0 shadow-lg z-20">
+        <div class="overflow-y-auto">
+            <!-- Logo区域 -->
+            <div class="h-16 flex items-center px-4 font-bold text-lg text-white space-x-2 border-b border-gray-700/50">
+                <i class="fa-solid fa-leaf text-green-500 text-xl"></i>
+                <div class="flex flex-col">
+                    <span>生态决策系统</span>
+                    <span class="text-[10px] text-gray-400 font-normal">生境评估与智能辅助决策</span>
+                </div>
+            </div>
+            
+            <!-- 导航菜单 -->
+            <nav class="mt-4 px-2 space-y-1">
+                <a href="#" class="flex items-center justify-between px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <div class="flex items-center"><i class="fa-solid fa-house w-6 text-center"></i> 首页总览</div>
+                </a>
+                
+                <!-- 当前激活的菜单项 -->
+                <a href="#" class="flex items-center justify-between px-3 py-2.5 bg-active text-white rounded-md mt-2 shadow-lg shadow-green-900/50">
+                    <div class="flex items-center"><i class="fa-solid fa-cubes w-6 text-center"></i> 生态资产</div>
+                    <i class="fa-solid fa-angle-up text-xs"></i>
+                </a>
+                
+                <a href="#" class="flex items-center justify-between px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <div class="flex items-center"><i class="fa-solid fa-chart-pie w-6 text-center"></i> 模型分析</div>
+                    <i class="fa-solid fa-angle-down text-xs"></i>
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-chess-board w-6 text-center"></i> 决策沙盘
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-calendar-check w-6 text-center"></i> 任务编排
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-video w-6 text-center"></i> 设备管理
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-route w-6 text-center"></i> 巡护管理
+                </a>
+                <a href="#" class="flex items-center px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <i class="fa-solid fa-file-lines w-6 text-center"></i> 报告中心
+                </a>
+                <a href="#" class="flex items-center justify-between px-3 py-2.5 hover:bg-gray-800/50 rounded-md transition text-gray-400">
+                    <div class="flex items-center"><i class="fa-solid fa-gear w-6 text-center"></i> 系统设置</div>
+                    <i class="fa-solid fa-angle-down text-xs"></i>
+                </a>
+            </nav>
+        </div>
+
+        <!-- 底部用户信息 -->
+        <div class="p-4 m-2 bg-gray-800/40 rounded-lg flex items-center justify-between cursor-pointer hover:bg-gray-700/50 border border-gray-700/50">
+            <div class="flex items-center space-x-3">
+                <img src="https://i.pravatar.cc/150?img=11" alt="avatar" class="w-8 h-8 rounded-full border border-gray-500">
+                <div class="flex flex-col">
+                    <span class="text-white font-medium text-xs">管理员</span>
+                    <span class="text-[10px] text-gray-400">超级管理员</span>
+                    <span class="text-[10px] text-green-400 flex items-center mt-0.5">
+                        <span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></span> 在线
+                    </span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 主体内容 (Main Content) -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <!-- 顶部 Header -->
+        <header class="h-16 bg-white flex items-center justify-between px-6 shrink-0 shadow-sm z-10">
+            <div class="flex items-center space-x-3 text-gray-600">
+                <i class="fa-solid fa-house text-gray-400 text-sm"></i>
+                <span class="text-sm font-medium">生态资产 / <span class="text-gray-400 font-normal">资源分布与分类管理</span></span>
+            </div>
+            <div class="flex items-center space-x-6 text-sm">
+                <div class="flex items-center space-x-1 text-gray-500">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span>2025-06-22 10:30:45</span>
+                </div>
+                <div class="flex items-center space-x-1 text-gray-500">
+                    <i class="fa-solid fa-cloud text-gray-400"></i>
+                    <span>多云 18~26°C</span>
+                </div>
+                <div class="relative cursor-pointer">
+                    <i class="fa-regular fa-bell text-gray-500 text-lg"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] px-1.5 rounded-full border-2 border-white">12</span>
+                </div>
+                <div class="cursor-pointer">
+                    <img src="https://i.pravatar.cc/150?img=11" class="w-7 h-7 rounded-full border shadow-sm">
+                </div>
+            </div>
+        </header>
+
+        <!-- 可滚动的内容区域 -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+            
+            <!-- 1. 顶部状态数据卡片 (KPIs) -->
+            <div class="grid grid-cols-5 gap-4">
+                <div class="bg-white p-4 rounded-lg border border-gray-100 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-green-100 text-green-500 flex items-center justify-center text-lg"><i class="fa-solid fa-leaf"></i></div>
+                        <div>
+                            <div class="text-xs text-gray-500">生态斑块总数</div>
+                            <div class="text-xl font-bold text-gray-800 mt-0.5">328 <span class="text-xs font-normal text-gray-400">个</span></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-end mt-2">
+                        <div class="text-[10px] text-gray-400">较上月 <span class="text-green-500"><i class="fa-solid fa-arrow-up"></i> 18 (5.81%)</span></div>
+                        <div class="w-16 h-6 opacity-60 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMzAiPjxwYXRoIGQ9Ik0wLDMwIEwxMCwyNSBMMjAsMjggLTMwLDE1IEw0MCwyMCBMNTAsNSBMNjAsMTAgTDcwLDIgTDgwLDggTDkwLDAgTDEwMCwxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTBiOTgxIiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4=')] bg-no-repeat bg-bottom"></div>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-gray-100 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center text-lg"><i class="fa-solid fa-mountain-sun"></i></div>
+                        <div>
+                            <div class="text-xs text-gray-500">生境总面积</div>
+                            <div class="text-xl font-bold text-gray-800 mt-0.5">1,256.48 <span class="text-xs font-normal text-gray-400">km²</span></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-end mt-2">
+                        <div class="text-[10px] text-gray-400">较上月 <span class="text-green-500"><i class="fa-solid fa-arrow-up"></i> 62.36 (5.23%)</span></div>
+                         <div class="w-16 h-6 opacity-60 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMzAiPjxwYXRoIGQ9Ik0wLDI1IEwxMCwyMCBMMjAsMTUgTDMwLDIwIEw0MCwxMCBMNTAsNSBMNjAsMTUgTDcwLDIwIEw4MCw1IEw5MCwxMCBMMTAwLDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiODJmNiIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+')] bg-no-repeat bg-bottom"></div>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-gray-100 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-orange-100 text-orange-500 flex items-center justify-center text-lg"><i class="fa-solid fa-paw"></i></div>
+                        <div>
+                            <div class="text-xs text-gray-500">重点物种数</div>
+                            <div class="text-xl font-bold text-gray-800 mt-0.5">186 <span class="text-xs font-normal text-gray-400">种</span></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-end mt-2">
+                        <div class="text-[10px] text-gray-400">较上月 <span class="text-green-500"><i class="fa-solid fa-arrow-up"></i> 9 (5.10%)</span></div>
+                         <div class="w-16 h-6 opacity-60 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMzAiPjxwYXRoIGQ9Ik0wLDMwIEwyMCwyNSBMNDAsMjggTDYwLDE1IEw4MCw1IEwxMDAsMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjk3MzE2IiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4=')] bg-no-repeat bg-bottom"></div>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-gray-100 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-500 flex items-center justify-center text-lg"><i class="fa-solid fa-binoculars"></i></div>
+                        <div>
+                            <div class="text-xs text-gray-500">监测样地数</div>
+                            <div class="text-xl font-bold text-gray-800 mt-0.5">256 <span class="text-xs font-normal text-gray-400">个</span></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-end mt-2">
+                        <div class="text-[10px] text-gray-400">较上月 <span class="text-green-500"><i class="fa-solid fa-arrow-up"></i> 14 (5.79%)</span></div>
+                        <div class="w-16 h-6 opacity-60 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMzAiPjxwYXRoIGQ9Ik0wLDE1IEwyMCwxMCBMNDAsMjAgTDYwLDggTDgwLDEyIEwxMDAsMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYThhNTY3IiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4=')] bg-no-repeat bg-bottom"></div>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-gray-100 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-red-100 text-red-500 flex items-center justify-center text-lg"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div>
+                            <div class="text-xs text-gray-500">保护站点数</div>
+                            <div class="text-xl font-bold text-gray-800 mt-0.5">42 <span class="text-xs font-normal text-gray-400">处</span></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-end mt-2">
+                        <div class="text-[10px] text-gray-400">较上月 <span class="text-green-500"><i class="fa-solid fa-arrow-up"></i> 2 (5.00%)</span></div>
+                        <div class="w-16 h-6 opacity-60 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMzAiPjxwYXRoIGQ9Ik0wLDEwIEwyMCwyMCBMNDAsMTUgTDYwLDI1IEw4MCwyMCBMMTAwLDMwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlZjQ0NDQiIHN0cm9rZS13aWR0aD0iMiIvPjwvc3ZnPg==')] bg-no-repeat bg-bottom"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. 中间：地图与核心统计 (7:5 比例布局) -->
+            <div class="grid grid-cols-12 gap-4">
+                
+                <!-- 左侧地图区域 (跨7列) -->
+                <div class="col-span-7 bg-white border border-gray-100 rounded-lg shadow-sm relative overflow-hidden min-h-[420px]">
+                    <!-- 地图背景层 (使用卫星图占位) -->
+                    <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1563200057-23f2b87f4c51?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80')] bg-cover bg-center">
+                        <!-- 模拟地图上的数据热区和散点 -->
+                        <div class="absolute inset-0 bg-green-500/20 mix-blend-overlay"></div>
+                        <!-- 点位 -->
+                        <div class="absolute top-1/4 left-1/3 w-6 h-6 bg-orange-500 text-white rounded-full flex items-center justify-center text-[10px] shadow border-2 border-white"><i class="fa-solid fa-paw"></i></div>
+                        <div class="absolute top-1/2 left-1/2 w-6 h-6 bg-orange-500 text-white rounded-full flex items-center justify-center text-[10px] shadow border-2 border-white"><i class="fa-solid fa-paw"></i></div>
+                        <div class="absolute top-1/3 right-1/4 w-6 h-6 bg-orange-500 text-white rounded-full flex items-center justify-center text-[10px] shadow border-2 border-white"><i class="fa-solid fa-paw"></i></div>
+                        <div class="absolute bottom-1/3 left-1/4 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] shadow border-2 border-white"><i class="fa-solid fa-location-dot"></i></div>
+                        <div class="absolute bottom-1/4 right-1/3 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] shadow border-2 border-white"><i class="fa-solid fa-location-dot"></i></div>
+                    </div>
+                    
+                    <div class="absolute top-4 left-4 font-bold text-white text-base drop-shadow-md z-10 bg-black/30 px-3 py-1 rounded backdrop-blur-sm">生态资产分布地图</div>
+                    
+                    <!-- 左侧图例浮窗 -->
+                    <div class="absolute top-14 left-4 bg-gray-900/80 backdrop-blur-sm p-4 rounded-lg shadow-lg text-xs space-y-3 z-10 text-gray-200 border border-gray-700 w-40">
+                        <div class="font-medium text-white mb-1 border-b border-gray-600 pb-1">图例筛选</div>
+                        <label class="flex items-center space-x-2 cursor-pointer hover:text-white"><input type="checkbox" checked class="accent-green-500"><span>森林生态系统</span></label>
+                        <label class="flex items-center space-x-2 cursor-pointer hover:text-white"><input type="checkbox" checked class="accent-blue-400"><span>湿地生态系统</span></label>
+                        <label class="flex items-center space-x-2 cursor-pointer hover:text-white"><input type="checkbox" checked class="accent-green-300"><span>草地湿地</span></label>
+                        <label class="flex items-center space-x-2 cursor-pointer hover:text-white"><input type="checkbox" checked class="accent-blue-500"><span>水域廊道</span></label>
+                        <label class="flex items-center space-x-2 cursor-pointer hover:text-white mt-2 pt-2 border-t border-gray-700">
+                            <i class="fa-solid fa-paw text-orange-400 w-4 text-center"></i><span>重点物种点位</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer hover:text-white">
+                            <i class="fa-solid fa-location-dot text-red-500 w-4 text-center"></i><span>保护站点</span>
+                        </label>
+                        <div class="text-center mt-2 pt-2 border-t border-gray-700 text-gray-400 hover:text-white cursor-pointer"><i class="fa-solid fa-eraser mr-1"></i> 清除全部</div>
+                    </div>
+
+                    <!-- 右侧地图操作控件 -->
+                    <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded shadow flex flex-col text-gray-600 z-10 overflow-hidden text-lg">
+                        <button class="p-2 border-b border-gray-200 hover:bg-gray-100 hover:text-green-600"><i class="fa-solid fa-plus"></i></button>
+                        <button class="p-2 border-b border-gray-200 hover:bg-gray-100 hover:text-green-600"><i class="fa-solid fa-minus"></i></button>
+                        <button class="p-2 border-b border-gray-200 hover:bg-gray-100 hover:text-green-600"><i class="fa-solid fa-crosshairs"></i></button>
+                        <button class="p-2 border-b border-gray-200 hover:bg-gray-100 hover:text-green-600"><i class="fa-solid fa-layer-group"></i></button>
+                        <button class="p-2 hover:bg-gray-100 hover:text-green-600"><i class="fa-solid fa-ruler-combined"></i></button>
+                    </div>
+
+                    <!-- 底部经纬度和比例尺 -->
+                    <div class="absolute bottom-4 right-4 bg-black/40 text-white text-[10px] px-2 py-1 rounded backdrop-blur-sm">
+                        经度: 102.3456°E &nbsp; 纬度: 31.8765°N
+                    </div>
+                    <div class="absolute bottom-4 left-4 text-white text-[10px] drop-shadow-md flex items-end">
+                        <div class="w-16 border-b-2 border-l-2 border-r-2 border-white h-2 mr-1"></div> 20 km
+                    </div>
+                </div>
+
+                <!-- 右侧统计区域 (跨5列，分为左右两半或上下堆叠) -->
+                <div class="col-span-5 grid grid-cols-2 gap-4">
+                    <!-- 左列：分类统计 + 健康等级 -->
+                    <div class="flex flex-col space-y-4">
+                        <!-- 资产分类统计 -->
+                        <div class="bg-white border border-gray-100 rounded-lg p-4 shadow-sm flex-1 flex flex-col">
+                            <h3 class="font-bold text-gray-800 mb-2">资产分类统计</h3>
+                            <div class="flex-1 flex flex-col">
+                                <div id="donut-chart" class="w-full h-32"></div>
+                                <div class="mt-2 space-y-1.5 text-[10px]">
+                                    <div class="flex items-center justify-between"><div class="flex items-center"><span class="w-2 h-2 rounded-full bg-[#10b981] mr-1.5"></span>森林生态系统</div><span class="text-gray-500">652.18 km² (51.9%)</span></div>
+                                    <div class="flex items-center justify-between"><div class="flex items-center"><span class="w-2 h-2 rounded-full bg-[#3b82f6] mr-1.5"></span>湿地生态</div><span class="text-gray-500">274.32 km² (21.8%)</span></div>
+                                    <div class="flex items-center justify-between"><div class="flex items-center"><span class="w-2 h-2 rounded-full bg-[#8b5cf6] mr-1.5"></span>湿地生态系统</div><span class="text-gray-500">156.47 km² (12.5%)</span></div>
+                                    <div class="flex items-center justify-between"><div class="flex items-center"><span class="w-2 h-2 rounded-full bg-[#0ea5e9] mr-1.5"></span>水域廊道</div><span class="text-gray-500">98.76 km² (7.9%)</span></div>
+                                    <div class="flex items-center justify-between"><div class="flex items-center"><span class="w-2 h-2 rounded-full bg-[#9ca3af] mr-1.5"></span>其他生态系统</div><span class="text-gray-500">74.75 km² (5.9%)</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 资产健康等级 -->
+                        <div class="bg-white border border-gray-100 rounded-lg p-4 shadow-sm h-40 flex flex-col justify-center">
+                            <h3 class="font-bold text-gray-800 mb-3">资产健康等级</h3>
+                            <div class="space-y-3 text-xs">
+                                <div class="flex items-center">
+                                    <span class="w-10 text-gray-600">优</span>
+                                    <div class="flex-1 mx-2 h-2.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-green-500" style="width: 51.9%"></div></div>
+                                    <span class="w-16 text-right text-gray-500">652.18</span><span class="w-10 text-right text-gray-400">51.9%</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="w-10 text-gray-600">良</span>
+                                    <div class="flex-1 mx-2 h-2.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-blue-400" style="width: 30.9%"></div></div>
+                                    <span class="w-16 text-right text-gray-500">387.64</span><span class="w-10 text-right text-gray-400">30.9%</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="w-10 text-gray-600">中</span>
+                                    <div class="flex-1 mx-2 h-2.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-yellow-500" style="width: 11.6%"></div></div>
+                                    <span class="w-16 text-right text-gray-500">145.23</span><span class="w-10 text-right text-gray-400">11.6%</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="w-10 text-gray-600">需修复</span>
+                                    <div class="flex-1 mx-2 h-2.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-red-400" style="width: 5.6%"></div></div>
+                                    <span class="w-16 text-right text-gray-500">71.43</span><span class="w-10 text-right text-gray-400">5.6%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右列：重点物种概览 (单列占满高度) -->
+                    <div class="bg-white border border-gray-100 rounded-lg p-4 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-gray-800">重点物种概览</h3>
+                            <a href="#" class="text-xs text-gray-400 hover:text-green-500">更多 ></a>
+                        </div>
+                        <div class="space-y-4 flex-1 overflow-y-auto pr-1">
+                            <!-- Item 1 -->
+                            <div class="flex items-center justify-between group cursor-pointer">
+                                <div class="flex items-center space-x-3">
+                                    <img src="https://images.unsplash.com/photo-1596766432658-066cbcf26524?auto=format&fit=crop&w=100&q=80" class="w-10 h-10 rounded object-cover border border-gray-200 group-hover:border-green-400 transition" alt="雪豹">
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-800">雪豹</div>
+                                        <div class="text-[10px] text-gray-400 italic">Panthera uncia</div>
+                                    </div>
+                                </div>
+                                <div class="text-green-600 font-bold text-base">126 <span class="text-xs font-normal text-gray-400">只</span></div>
+                            </div>
+                            <!-- Item 2 -->
+                            <div class="flex items-center justify-between group cursor-pointer">
+                                <div class="flex items-center space-x-3">
+                                    <img src="https://images.unsplash.com/photo-1620063223012-74d3209bfd19?auto=format&fit=crop&w=100&q=80" class="w-10 h-10 rounded object-cover border border-gray-200 group-hover:border-green-400 transition" alt="金丝猴">
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-800">金丝猴</div>
+                                        <div class="text-[10px] text-gray-400 italic">Rhinopithecus roxellana</div>
+                                    </div>
+                                </div>
+                                <div class="text-green-600 font-bold text-base">236 <span class="text-xs font-normal text-gray-400">只</span></div>
+                            </div>
+                            <!-- Item 3 -->
+                            <div class="flex items-center justify-between group cursor-pointer">
+                                <div class="flex items-center space-x-3">
+                                    <img src="https://images.unsplash.com/photo-1533587635671-85e7b1652422?auto=format&fit=crop&w=100&q=80" class="w-10 h-10 rounded object-cover border border-gray-200 group-hover:border-green-400 transition" alt="羚牛">
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-800">羚牛</div>
+                                        <div class="text-[10px] text-gray-400 italic">Budorcas taxicolor</div>
+                                    </div>
+                                </div>
+                                <div class="text-green-600 font-bold text-base">189 <span class="text-xs font-normal text-gray-400">头</span></div>
+                            </div>
+                            <!-- Item 4 -->
+                            <div class="flex items-center justify-between group cursor-pointer">
+                                <div class="flex items-center space-x-3">
+                                    <img src="https://images.unsplash.com/photo-1518992028580-6d57bd80f2dd?auto=format&fit=crop&w=100&q=80" class="w-10 h-10 rounded object-cover border border-gray-200 group-hover:border-green-400 transition" alt="黑鹳">
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-800">黑鹳</div>
+                                        <div class="text-[10px] text-gray-400 italic">Ciconia nigra</div>
+                                    </div>
+                                </div>
+                                <div class="text-green-600 font-bold text-base">78 <span class="text-xs font-normal text-gray-400">只</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 下半部分：台账列表与趋势图 -->
+            <div class="grid grid-cols-12 gap-4">
+                
+                <!-- 左侧：生态资产台账 (跨7列) -->
+                <div class="col-span-7 bg-white border border-gray-100 rounded-lg p-4 shadow-sm flex flex-col min-h-[300px]">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-gray-800">生态资产台账</h3>
+                        <!-- 搜索与筛选 -->
+                        <div class="flex space-x-2 text-xs">
+                            <select class="border rounded px-2 py-1 outline-none text-gray-600 bg-gray-50"><option>资产类型: 全部类型</option></select>
+                            <select class="border rounded px-2 py-1 outline-none text-gray-600 bg-gray-50"><option>所属区域: 全部区域</option></select>
+                            <select class="border rounded px-2 py-1 outline-none text-gray-600 bg-gray-50"><option>健康等级: 全部等级</option></select>
+                            <div class="flex border rounded overflow-hidden">
+                                <input type="text" placeholder="搜索资产名称/编号" class="px-2 py-1 outline-none w-32 bg-gray-50">
+                                <button class="bg-gray-100 px-2 text-gray-500 hover:text-green-600"><i class="fa-solid fa-magnifying-glass"></i></button>
+                            </div>
+                            <button class="bg-gray-100 px-3 py-1 rounded text-gray-600 hover:bg-gray-200 transition">重置</button>
+                            <button class="bg-green-600 px-3 py-1 rounded text-white hover:bg-green-700 transition">导出</button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1 overflow-x-auto">
+                        <table class="w-full text-left text-xs text-gray-600 whitespace-nowrap">
+                            <thead class="text-gray-400 border-b border-gray-100">
+                                <tr>
+                                    <th class="py-2.5 font-normal">资产编号</th>
+                                    <th class="py-2.5 font-normal">资产名称</th>
+                                    <th class="py-2.5 font-normal">类型</th>
+                                    <th class="py-2.5 font-normal">面积/数量</th>
+                                    <th class="py-2.5 font-normal">所属区域</th>
+                                    <th class="py-2.5 font-normal text-center">健康等级</th>
+                                    <th class="py-2.5 font-normal text-center">最近更新</th>
+                                    <th class="py-2.5 font-normal text-center">状态</th>
+                                    <th class="py-2.5 font-normal text-right pr-2">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-50">
+                                <tr class="table-row-hover">
+                                    <td class="py-2.5 text-gray-500">EA-2025-0001</td>
+                                    <td class="text-gray-800 font-medium">老君山原始森林斑块</td>
+                                    <td>森林生态系统</td>
+                                    <td>128.56 km²</td>
+                                    <td>核心保护区</td>
+                                    <td class="text-center text-green-500">优</td>
+                                    <td class="text-center text-gray-500">2025-06-20</td>
+                                    <td class="text-center text-green-500">正常</td>
+                                    <td class="text-right pr-2 space-x-1 text-blue-500">
+                                        <a href="#" class="hover:underline">详情</a> <a href="#" class="hover:underline">编辑</a> <a href="#" class="text-gray-400 hover:text-gray-600">更多 <i class="fa-solid fa-angle-down text-[9px]"></i></a>
+                                    </td>
+                                </tr>
+                                <tr class="table-row-hover">
+                                    <td class="py-2.5 text-gray-500">EA-2025-0002</td>
+                                    <td class="text-gray-800 font-medium">天池高山湿地</td>
+                                    <td>湿地生态系统</td>
+                                    <td>45.32 km²</td>
+                                    <td>湿地保护带</td>
+                                    <td class="text-center text-green-500">优</td>
+                                    <td class="text-center text-gray-500">2025-06-19</td>
+                                    <td class="text-center text-green-500">正常</td>
+                                    <td class="text-right pr-2 space-x-1 text-blue-500">
+                                        <a href="#" class="hover:underline">详情</a> <a href="#" class="hover:underline">编辑</a> <a href="#" class="text-gray-400 hover:text-gray-600">更多 <i class="fa-solid fa-angle-down text-[9px]"></i></a>
+                                    </td>
+                                </tr>
+                                <tr class="table-row-hover">
+                                    <td class="py-2.5 text-gray-500">EA-2025-0003</td>
+                                    <td class="text-gray-800 font-medium">高山草甸带</td>
+                                    <td>草地湿地</td>
+                                    <td>86.74 km²</td>
+                                    <td>草地生态区</td>
+                                    <td class="text-center text-blue-500">良</td>
+                                    <td class="text-center text-gray-500">2025-06-18</td>
+                                    <td class="text-center text-green-500">正常</td>
+                                    <td class="text-right pr-2 space-x-1 text-blue-500">
+                                        <a href="#" class="hover:underline">详情</a> <a href="#" class="hover:underline">编辑</a> <a href="#" class="text-gray-400 hover:text-gray-600">更多 <i class="fa-solid fa-angle-down text-[9px]"></i></a>
+                                    </td>
+                                </tr>
+                                <tr class="table-row-hover">
+                                    <td class="py-2.5 text-gray-500">EA-2025-0004</td>
+                                    <td class="text-gray-800 font-medium">河谷水域廊道</td>
+                                    <td>水域廊道</td>
+                                    <td>32.18 km²</td>
+                                    <td>生态廊道区</td>
+                                    <td class="text-center text-green-500">优</td>
+                                    <td class="text-center text-gray-500">2025-06-18</td>
+                                    <td class="text-center text-green-500">正常</td>
+                                    <td class="text-right pr-2 space-x-1 text-blue-500">
+                                        <a href="#" class="hover:underline">详情</a> <a href="#" class="hover:underline">编辑</a> <a href="#" class="text-gray-400 hover:text-gray-600">更多 <i class="fa-solid fa-angle-down text-[9px]"></i></a>
+                                    </td>
+                                </tr>
+                                <tr class="table-row-hover">
+                                    <td class="py-2.5 text-gray-500">EA-2025-0005</td>
+                                    <td class="text-gray-800 font-medium">黑颈鹤栖息地</td>
+                                    <td>重点物种栖息地</td>
+                                    <td>—</td>
+                                    <td>湿地保护带</td>
+                                    <td class="text-center text-yellow-500">中</td>
+                                    <td class="text-center text-gray-500">2025-06-17</td>
+                                    <td class="text-center text-blue-500">监测中</td>
+                                    <td class="text-right pr-2 space-x-1 text-blue-500">
+                                        <a href="#" class="hover:underline">详情</a> <a href="#" class="hover:underline">编辑</a> <a href="#" class="text-gray-400 hover:text-gray-600">更多 <i class="fa-solid fa-angle-down text-[9px]"></i></a>
+                                    </td>
+                                </tr>
+                                <tr class="table-row-hover">
+                                    <td class="py-2.5 text-gray-500">EA-2025-0006</td>
+                                    <td class="text-gray-800 font-medium">护林站 (老君山)</td>
+                                    <td>保护站点</td>
+                                    <td>—</td>
+                                    <td>核心保护区</td>
+                                    <td class="text-center text-green-500">优</td>
+                                    <td class="text-center text-gray-500">2025-06-16</td>
+                                    <td class="text-center text-green-500">正常</td>
+                                    <td class="text-right pr-2 space-x-1 text-blue-500">
+                                        <a href="#" class="hover:underline">详情</a> <a href="#" class="hover:underline">编辑</a> <a href="#" class="text-gray-400 hover:text-gray-600">更多 <i class="fa-solid fa-angle-down text-[9px]"></i></a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- 分页 -->
+                    <div class="mt-4 flex justify-between items-center text-xs text-gray-500 pt-2 border-t border-gray-50">
+                        <span>共 328 条</span>
+                        <div class="flex items-center space-x-1">
+                            <button class="w-6 h-6 border rounded hover:bg-gray-50 flex items-center justify-center disabled:opacity-50" disabled><i class="fa-solid fa-angle-left"></i></button>
+                            <button class="w-6 h-6 border rounded bg-green-500 text-white flex items-center justify-center border-green-500">1</button>
+                            <button class="w-6 h-6 border rounded hover:bg-gray-50 flex items-center justify-center">2</button>
+                            <button class="w-6 h-6 border rounded hover:bg-gray-50 flex items-center justify-center">3</button>
+                            <button class="w-6 h-6 border rounded hover:bg-gray-50 flex items-center justify-center">4</button>
+                            <button class="w-6 h-6 border rounded hover:bg-gray-50 flex items-center justify-center">5</button>
+                            <span>...</span>
+                            <button class="w-6 h-6 border rounded hover:bg-gray-50 flex items-center justify-center">33</button>
+                            <button class="w-6 h-6 border rounded hover:bg-gray-50 flex items-center justify-center"><i class="fa-solid fa-angle-right"></i></button>
+                            <select class="border rounded px-1 py-1 ml-2 outline-none"><option>10 条/页</option></select>
+                            <span class="ml-2">跳至 <input type="text" value="1" class="w-8 border rounded px-1 py-0.5 text-center outline-none mx-1"> 页</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧：趋势图与摘要 (跨5列) -->
+                <div class="col-span-5 flex flex-col space-y-4">
+                    <!-- 近6个月资产变化趋势 -->
+                    <div class="bg-white border border-gray-100 rounded-lg p-4 shadow-sm flex-1 flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-gray-800">近6个月资产变化趋势</h3>
+                            <select class="text-xs border rounded p-1 text-gray-500 outline-none"><option>面积</option></select>
+                        </div>
+                        <div id="line-chart" class="w-full flex-1 min-h-[140px]"></div>
+                    </div>
+
+                    <!-- 重点区域资源摘要 -->
+                    <div class="bg-white border border-gray-100 rounded-lg p-4 shadow-sm">
+                        <h3 class="font-bold text-gray-800 mb-3">重点区域资源摘要</h3>
+                        <div class="space-y-3 text-xs">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded bg-green-50 text-green-600 flex items-center justify-center mr-3"><i class="fa-solid fa-mountain"></i></div>
+                                <div class="flex-1">
+                                    <div class="font-bold text-gray-800 mb-0.5">核心保护区</div>
+                                    <div class="text-gray-500 flex space-x-3">
+                                        <span>生态斑块 156 个</span>
+                                        <span>面积 842.36 km²</span>
+                                        <span>优良占比 86.7%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded bg-blue-50 text-blue-500 flex items-center justify-center mr-3"><i class="fa-solid fa-water"></i></div>
+                                <div class="flex-1">
+                                    <div class="font-bold text-gray-800 mb-0.5">湿地保护带</div>
+                                    <div class="text-gray-500 flex space-x-3">
+                                        <span>湿地斑块 42 个</span>
+                                        <span>面积 156.47 km²</span>
+                                        <span>水质优良率 92.3%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded bg-orange-50 text-orange-500 flex items-center justify-center mr-3"><i class="fa-solid fa-seedling"></i></div>
+                                <div class="flex-1">
+                                    <div class="font-bold text-gray-800 mb-0.5">草地生态区</div>
+                                    <div class="text-gray-500 flex space-x-3">
+                                        <span>草地斑块 78 个</span>
+                                        <span>面积 274.32 km²</span>
+                                        <span>退化率 8.1%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 4. 底部大按钮操作区 -->
+            <div class="grid grid-cols-4 gap-4 pb-4">
+                <div class="bg-white border border-gray-100 rounded-lg p-4 shadow-sm flex items-center space-x-4 cursor-pointer hover:-translate-y-1 transition hover:border-green-400 group">
+                    <div class="w-12 h-12 bg-green-500 text-white rounded-lg flex items-center justify-center text-xl shadow-md group-hover:bg-green-600 transition"><i class="fa-solid fa-plus"></i></div>
+                    <div>
+                        <div class="font-bold text-gray-800 text-base">新增资产</div>
+                        <div class="text-xs text-gray-400 mt-0.5">手动录入或创建新生态资产信息</div>
+                    </div>
+                </div>
+                <div class="bg-white border border-gray-100 rounded-lg p-4 shadow-sm flex items-center space-x-4 cursor-pointer hover:-translate-y-1 transition hover:border-blue-400 group">
+                    <div class="w-12 h-12 bg-blue-500 text-white rounded-lg flex items-center justify-center text-xl shadow-md group-hover:bg-blue-600 transition"><i class="fa-solid fa-arrow-up-from-bracket"></i></div>
+                    <div>
+                        <div class="font-bold text-gray-800 text-base">导入数据</div>
+                        <div class="text-xs text-gray-400 mt-0.5">批量导入资产台账数据</div>
+                    </div>
+                </div>
+                <div class="bg-white border border-gray-100 rounded-lg p-4 shadow-sm flex items-center space-x-4 cursor-pointer hover:-translate-y-1 transition hover:border-emerald-400 group">
+                    <div class="w-12 h-12 bg-emerald-500 text-white rounded-lg flex items-center justify-center text-xl shadow-md group-hover:bg-emerald-600 transition"><i class="fa-solid fa-file-export"></i></div>
+                    <div>
+                        <div class="font-bold text-gray-800 text-base">导出清单</div>
+                        <div class="text-xs text-gray-400 mt-0.5">导出资产清单与统计报表</div>
+                    </div>
+                </div>
+                <div class="bg-white border border-gray-100 rounded-lg p-4 shadow-sm flex items-center space-x-4 cursor-pointer hover:-translate-y-1 transition hover:border-purple-400 group">
+                    <div class="w-12 h-12 bg-purple-500 text-white rounded-lg flex items-center justify-center text-xl shadow-md group-hover:bg-purple-600 transition"><i class="fa-solid fa-layer-group"></i></div>
+                    <div>
+                        <div class="font-bold text-gray-800 text-base">图层管理</div>
+                        <div class="text-xs text-gray-400 mt-0.5">管理地图展示图层与样式</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- 图表初始化脚本 -->
+    <script>
+        // 1. 资产分类统计 环形图
+        var donutChartDom = document.getElementById('donut-chart');
+        var donutChart = echarts.init(donutChartDom);
+        var donutOption = {
+            tooltip: { trigger: 'item' },
+            series: [{
+                name: '资产分类',
+                type: 'pie',
+                radius: ['60%', '85%'],
+                center: ['50%', '50%'],
+                avoidLabelOverlap: false,
+                label: {
+                    show: true,
+                    position: 'center',
+                    formatter: '{value|1,256.48}\n{name|总面积 (km²)}',
+                    rich: {
+                        value: { fontSize: 16, fontWeight: 'bold', color: '#374151', padding: [0, 0, 4, 0] },
+                        name: { fontSize: 10, color: '#6b7280' }
+                    }
+                },
+                labelLine: { show: false },
+                data: [
+                    { value: 652.18, name: '森林生态系统', itemStyle: { color: '#10b981' } },
+                    { value: 274.32, name: '湿地生态', itemStyle: { color: '#3b82f6' } },
+                    { value: 156.47, name: '湿地生态系统', itemStyle: { color: '#8b5cf6' } },
+                    { value: 98.76, name: '水域廊道', itemStyle: { color: '#0ea5e9' } },
+                    { value: 74.75, name: '其他生态系统', itemStyle: { color: '#9ca3af' } }
+                ]
+            }]
+        };
+        donutChart.setOption(donutOption);
+
+        // 2. 近6个月资产变化趋势 折线图
+        var lineChartDom = document.getElementById('line-chart');
+        var lineChart = echarts.init(lineChartDom);
+        var lineOption = {
+            grid: { top: 25, right: 10, bottom: 20, left: 40 },
+            tooltip: { trigger: 'axis' },
+            xAxis: {
+                type: 'category',
+                data: ['2024-12', '2025-01', '2025-02', '2025-03', '2025-04', '2025-05'],
+                axisLine: { lineStyle: { color: '#e5e7eb' } },
+                axisLabel: { color: '#6b7280', fontSize: 10 },
+                axisTick: { show: false }
+            },
+            yAxis: {
+                type: 'value',
+                name: '面积 (km²)',
+                nameTextStyle: { color: '#6b7280', fontSize: 10, align: 'right' },
+                min: 900,
+                max: 1400,
+                interval: 100,
+                splitLine: { lineStyle: { type: 'dashed', color: '#f3f4f6' } },
+                axisLabel: { color: '#6b7280', fontSize: 10 }
+            },
+            series: [{
+                data: [1116.7, 1158.2, 1187.6, 1206.4, 1238.9, 1256.5],
+                type: 'line',
+                smooth: false,
+                symbol: 'circle',
+                symbolSize: 6,
+                itemStyle: { color: '#10b981' },
+                lineStyle: { color: '#10b981', width: 2 },
+                label: {
+                    show: true,
+                    position: 'top',
+                    color: '#4b5563',
+                    fontSize: 9,
+                    formatter: '{c}'
+                }
+            }]
+        };
+        lineChart.setOption(lineOption);
+
+        // 监听窗口大小改变，重置图表尺寸
+        window.addEventListener('resize', function() {
+            donutChart.resize();
+            lineChart.resize();
+        });
+    </script>
+</body>
+</html>
